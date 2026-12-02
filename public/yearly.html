@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>hengheng - สรุปรายปี</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#d97706">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script>
+        (function() {
+            const theme = localStorage.getItem('omngoen_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root, [data-theme="light"] {
+            --bg: #f3f6fb;
+            --surface: #ffffff;
+            --surface2: #f1f5f9;
+            --border: #e2e8f0;
+            --accent: #d97706;
+            --accent2: #e11d48;
+            --green: #15803d;
+            --red: #dc2626;
+            --blue: #1d4ed8;
+            --purple: #7e22ce;
+            --orange: #ea580c;
+            --teal: #0f766e;
+            --gold: #b45309;
+            --text: #0f172a;
+            --text2: #334155;
+            --text3: #64748b;
+            --radius: 18px;
+            --radius-sm: 12px;
+            --shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+            --table-border: #f1f5f9;
+            --table-hover: #f8fafc;
+            --csv-bg: #ecfdf5;
+            --csv-border: #a7f3d0;
+            --csv-text: #047857;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface2: #1f2633;
+            --border: rgba(255, 255, 255, 0.09);
+            --accent: #f7c948;
+            --accent2: #ff9eb5;
+            --green: #4ade80;
+            --red: #f87171;
+            --blue: #60a5fa;
+            --purple: #c084fc;
+            --orange: #fb923c;
+            --teal: #2dd4bf;
+            --gold: #fbbf24;
+            --text: #e6edf3;
+            --text2: #a5b4c8;
+            --text3: #7d8590;
+            --radius: 18px;
+            --radius-sm: 12px;
+            --shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+            --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+            --table-border: rgba(255, 255, 255, 0.05);
+            --table-hover: rgba(255, 255, 255, 0.03);
+            --csv-bg: rgba(16, 185, 129, 0.14);
+            --csv-border: rgba(16, 185, 129, 0.35);
+            --csv-text: #34d399;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            font-family: 'Sarabun', 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 16px;
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        button, a, select { touch-action: manipulation; }
+        .num { font-variant-numeric: tabular-nums; }
+
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+        .header-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .header-logo { width: 42px; height: 42px; border-radius: 12px; box-shadow: 0 0 0 1px var(--accent); flex-shrink: 0; }
+        .header-title {
+            font-size: 1.35em; font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .btn-gear {
+            background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+            padding: 8px 14px; min-height: 40px; border-radius: var(--radius-sm);
+            font-size: 0.88em; font-weight: 600; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: 'Sarabun', sans-serif; transition: all 0.2s ease;
+        }
+        .btn-gear:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+        .btn-gear .gear-icon { display: inline-block; transition: transform 0.4s ease; }
+        .btn-gear:hover .gear-icon { transform: rotate(60deg); }
+
+        .sync-badge {
+            display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px;
+            min-height: 40px; border-radius: 999px; font-size: 0.82em; font-weight: 700;
+            background: var(--surface2); border: 1px solid var(--border);
+            cursor: pointer; transition: all 0.2s; user-select: none; color: var(--text);
+        }
+        .sync-badge:hover { border-color: var(--accent); }
+        .sync-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+        .dot-online  { background: #16a34a; box-shadow: 0 0 6px #16a34a; }
+        .dot-syncing { background: #d97706; box-shadow: 0 0 6px #d97706; animation: syncPulse 1s infinite; }
+        .dot-offline { background: #dc2626; box-shadow: 0 0 6px #dc2626; }
+        @keyframes syncPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .btn-back {
+            background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+            padding: 8px 16px; min-height: 40px; border-radius: var(--radius-sm); text-decoration: none;
+            font-weight: 700; font-size: 0.88em; transition: all 0.2s;
+            display: inline-flex; align-items: center;
+        }
+        .btn-back:hover { border-color: var(--accent); color: var(--accent); }
+
+        .container { max-width: 1140px; margin: 0 auto; padding: 24px; }
+
+        .year-bar {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 12px; margin-bottom: 22px; box-shadow: var(--shadow-sm);
+        }
+        .year-selector { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .year-selector label { font-size: 0.92em; color: var(--text2); font-weight: 700; }
+        .year-selector select {
+            background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+            padding: 9px 14px; min-height: 42px; border-radius: 10px; font-family: 'Sarabun', sans-serif;
+            font-size: 0.96em; font-weight: 700; outline: none; cursor: pointer;
+        }
+        .btn-view {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb); border: none; color: white;
+            padding: 9px 18px; min-height: 42px; border-radius: 10px; font-weight: 700; cursor: pointer;
+            font-family: 'Sarabun', sans-serif; transition: all 0.2s;
+        }
+        .btn-view:hover { opacity: 0.9; }
+        .btn-csv-yearly {
+            background: var(--csv-bg); border: 1px solid var(--csv-border);
+            color: var(--csv-text); padding: 9px 18px; min-height: 42px; border-radius: 10px;
+            font-family: 'Sarabun', sans-serif; font-weight: 700; font-size: 0.9em;
+            cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-csv-yearly:hover { filter: brightness(0.95); }
+
+        .cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+        .card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 20px; position: relative; overflow: hidden; box-shadow: var(--shadow-sm);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+        .card.c-income::before  { background: linear-gradient(90deg, var(--green), var(--teal)); }
+        .card.c-expense::before { background: linear-gradient(90deg, var(--red), var(--orange)); }
+        .card.c-balance::before { background: linear-gradient(90deg, var(--blue), var(--purple)); }
+        .card.c-invest::before  { background: linear-gradient(90deg, var(--gold), var(--orange)); }
+        .card-label { font-size: 0.84em; color: var(--text2); font-weight: 600; margin-bottom: 8px; }
+        .card-value { font-size: 1.42em; font-weight: 800; }
+        .card.c-income  .card-value { color: var(--green); }
+        .card.c-expense .card-value { color: var(--red); }
+        .card.c-balance .card-value { color: var(--blue); }
+        .card.c-invest  .card-value { color: var(--gold); }
+        .card-icon { position: absolute; top: 16px; right: 16px; font-size: 1.5em; opacity: 0.28; }
+
+        .panel {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 22px; margin-bottom: 20px; box-shadow: var(--shadow-sm);
+        }
+        .panel h3 { font-size: 0.96em; color: var(--text2); font-weight: 700; margin-bottom: 18px; }
+
+        .table-wrap {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            overflow: hidden; margin-bottom: 24px; box-shadow: var(--shadow-sm);
+        }
+        .table-wrap h3 { font-size: 0.96em; color: var(--text2); font-weight: 700; padding: 20px 22px 14px; }
+        .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .yr-table { width: 100%; border-collapse: collapse; min-width: 540px; }
+        .yr-table th {
+            background: var(--surface2); padding: 12px 18px; text-align: right;
+            font-size: 0.82em; font-weight: 700; color: var(--text2); white-space: nowrap;
+        }
+        .yr-table th:first-child { text-align: left; }
+        .yr-table td { padding: 13px 18px; text-align: right; border-bottom: 1px solid var(--table-border); font-size: 0.92em; white-space: nowrap; }
+        .yr-table td:first-child { text-align: left; }
+        .yr-table tbody tr:hover { background: var(--table-hover); }
+        .yr-table tbody tr:last-child td { border-bottom: none; }
+        .yr-table tfoot tr { background: var(--surface2); border-top: 2px solid var(--accent); }
+        .yr-table tfoot td { font-weight: 800; font-size: 0.96em; border-bottom: none; }
+        .month-link { color: var(--blue); text-decoration: none; font-weight: 700; }
+        .month-link:hover { color: var(--accent); text-decoration: underline; }
+        .positive { color: var(--green); font-weight: 700; }
+        .negative { color: var(--red);   font-weight: 700; }
+        .invest-col { color: var(--gold); font-weight: 700; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 3px; }
+
+        @media (max-width: 960px) {
+            .cards-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 680px) {
+            .header { padding: 12px 14px; }
+            .header-actions { width: 100%; justify-content: space-between; }
+            .container { padding: 14px; }
+            .cards-grid { grid-template-columns: 1fr; gap: 10px; }
+            .panel { padding: 16px; }
+            select { font-size: 16px !important; }
+            .btn-csv-yearly { width: 100%; justify-content: center; }
+            .settings-menu { right: -40px; width: min(270px, calc(100vw - 24px)); }
+            .piggy-widget { right: 12px; bottom: 12px; }
+            .piggy-svg { width: 56px; height: 56px; }
+            .piggy-shadow { width: 34px; height: 6px; }
+        }
+
+        .settings-wrap { position: relative; }
+        .settings-menu {
+            position: absolute; top: calc(100% + 10px); right: 0; width: 260px;
+            background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+            box-shadow: var(--shadow); padding: 14px; display: none; z-index: 200;
+        }
+        .settings-menu.open { display: block; }
+        .settings-title {
+            font-size: 0.88em; font-weight: 800; color: var(--text2);
+            margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+        }
+        .setting-row {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; padding: 8px 4px; font-size: 0.9em; font-weight: 600;
+            color: var(--text); cursor: pointer;
+        }
+        .setting-row + .setting-row { border-top: 1px solid var(--table-border); }
+        .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; inset: 0; background: var(--border);
+            border-radius: 999px; transition: background 0.2s; cursor: pointer;
+        }
+        .slider::before {
+            content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+            background: #ffffff; border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .switch input:checked + .slider { background: var(--accent); }
+        .switch input:checked + .slider::before { transform: translateX(20px); }
+
+        .piggy-widget {
+            position: fixed; right: 20px; bottom: 20px; z-index: 95;
+            display: flex; flex-direction: column; align-items: center;
+            cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+        }
+        .piggy-bubble {
+            background: var(--surface); color: var(--text); border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm); padding: 5px 11px; border-radius: 999px;
+            font-size: 0.78em; font-weight: 700; margin-bottom: 6px; white-space: nowrap;
+            opacity: 0; transform: translateY(6px); transition: all 0.25s ease; pointer-events: none;
+        }
+        .piggy-widget.show-bubble .piggy-bubble { opacity: 1; transform: translateY(0); }
+        .piggy-svg {
+            width: 68px; height: 68px; filter: drop-shadow(0 6px 12px rgba(240, 98, 146, 0.28));
+            animation: piggyHop 1.7s ease-in-out infinite; transform-origin: center bottom;
+        }
+        .piggy-shadow {
+            width: 42px; height: 8px; background: rgba(15, 23, 42, 0.16);
+            border-radius: 50%; margin-top: -4px; animation: piggyShadow 1.7s ease-in-out infinite;
+        }
+        [data-theme="dark"] .piggy-shadow { background: rgba(0, 0, 0, 0.45); }
+        .piggy-coin { animation: coinBounce 1.7s ease-in-out infinite; }
+        .piggy-widget.excited .piggy-svg { animation: piggyExcited 0.55s ease-out; }
+        @keyframes piggyHop {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            15%      { transform: translateY(3px) scale(1.06, 0.93); }
+            45%      { transform: translateY(-16px) scale(0.95, 1.06); }
+            70%      { transform: translateY(0) scale(1.04, 0.96); }
+            85%      { transform: translateY(-4px) scale(0.99, 1.02); }
+        }
+        @keyframes piggyShadow {
+            0%, 100% { transform: scaleX(1); opacity: 0.8; }
+            45%      { transform: scaleX(0.65); opacity: 0.35; }
+        }
+        @keyframes coinBounce {
+            0%, 100% { transform: translateY(0); opacity: 0.95; }
+            45%      { transform: translateY(-8px); opacity: 1; }
+        }
+        @keyframes piggyExcited {
+            0%   { transform: translateY(0) rotate(0deg) scale(1); }
+            30%  { transform: translateY(-26px) rotate(-10deg) scale(1.1); }
+            60%  { transform: translateY(-14px) rotate(10deg) scale(1.08); }
+            100% { transform: translateY(0) rotate(0deg) scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <a class="header-brand" href="index.html">
+        <img src="logo.svg" class="header-logo" alt="logo">
+        <div class="header-title">hengheng</div>
+    </a>
+    <div class="header-actions">
+        <div id="sync-status-badge" class="sync-badge sync-online" onclick="triggerSync()" title="คลิกเพื่อสั่งซิงค์ทันที">
+            <span class="sync-dot dot-online"></span>
+            <span class="sync-text">ออนไลน์</span>
+        </div>
+        <div class="settings-wrap" id="settings-wrap">
+            <button id="theme-toggle" class="btn-gear" onclick="toggleSettingsMenu(event)" type="button" title="ตั้งค่าและเปิด/ปิดฟังก์ชัน">
+                <span class="gear-icon">⚙️</span>
+                <span>ตั้งค่า</span>
+            </button>
+            <div id="settings-menu" class="settings-menu">
+                <div class="settings-title">⚙️ เปิด / ปิด ฟังก์ชัน</div>
+                <label class="setting-row">
+                    <span>🌙 โหมดมืด</span>
+                    <span class="switch"><input type="checkbox" id="opt-dark" onchange="onSettingChange('dark', this.checked)"><span class="slider"></span></span>
+                </label>
+                <label class="setting-row">
+                    <span>🐷 น้องหมูกระโดด</span>
+                    <span class="switch"><input type="checkbox" id="opt-piggy" onchange="onSettingChange('piggy', this.checked)"><span class="slider"></span></span>
+                </label>
+                <label class="setting-row">
+                    <span>📊 กราฟสรุป</span>
+                    <span class="switch"><input type="checkbox" id="opt-charts" onchange="onSettingChange('charts', this.checked)"><span class="slider"></span></span>
+                </label>
+                <label class="setting-row">
+                    <span>🔄 ซิงค์อัตโนมัติ</span>
+                    <span class="switch"><input type="checkbox" id="opt-autosync" onchange="onSettingChange('autoSync', this.checked)"><span class="slider"></span></span>
+                </label>
+            </div>
+        </div>
+        <a id="btn-back-home" href="index.html" class="btn-back">← กลับหน้าหลัก</a>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="year-bar">
+        <div class="year-selector">
+            <label for="year-select">เลือกปี:</label>
+            <select id="year-select"></select>
+            <button type="button" class="btn-view" onclick="onYearChange()">ดูสรุป</button>
+        </div>
+        <button type="button" id="btn-csv-yearly" onclick="exportYearlyCsv()" class="btn-csv-yearly">📊 โหลด CSV รายปี</button>
+    </div>
+
+    <div class="cards-grid">
+        <div class="card c-income">
+            <div class="card-icon">📈</div>
+            <div class="card-label">รายรับรวมทั้งปี</div>
+            <div class="card-value num">฿<span id="yearly-income">0.00</span></div>
+        </div>
+        <div class="card c-expense">
+            <div class="card-icon">📉</div>
+            <div class="card-label">รายจ่ายรวมทั้งปี</div>
+            <div class="card-value num">฿<span id="yearly-expense">0.00</span></div>
+        </div>
+        <div class="card c-balance">
+            <div class="card-icon">💰</div>
+            <div class="card-label">ยอดคงเหลือสุทธิ</div>
+            <div class="card-value num">฿<span id="yearly-balance">0.00</span></div>
+        </div>
+        <div class="card c-invest">
+            <div class="card-icon">💎</div>
+            <div class="card-label">การลงทุนสะสม</div>
+            <div class="card-value num">฿<span id="yearly-invest">0.00</span></div>
+        </div>
+    </div>
+
+    <div class="panel" id="yearly-bar-panel">
+        <h3>📊 กราฟเปรียบเทียบรายรับ-รายจ่าย รายเดือน</h3>
+        <canvas id="barChart" style="max-height:320px;"></canvas>
+    </div>
+
+    <div class="panel" id="yearly-line-panel">
+        <h3>📈 ยอดคงเหลือสะสมรายเดือน</h3>
+        <canvas id="lineChart" style="max-height:240px;"></canvas>
+    </div>
+
+    <div class="table-wrap">
+        <h3>📋 ตารางสรุปรายเดือน <span id="table-year-label"></span></h3>
+        <div class="table-scroll">
+            <table class="yr-table">
+                <thead><tr>
+                    <th>เดือน</th>
+                    <th>รายรับ (฿)</th>
+                    <th>รายจ่าย (฿)</th>
+                    <th>การลงทุน (฿)</th>
+                    <th>คงเหลือ (฿)</th>
+                </tr></thead>
+                <tbody id="yearly-tbody"></tbody>
+                <tfoot id="yearly-tfoot"></tfoot>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<div id="piggy-widget" class="piggy-widget" onclick="pokePiggy()" title="จิ้มน้องหมู!">
+    <div id="piggy-bubble" class="piggy-bubble">เฮงๆ รวยๆ! 🐷</div>
+    <svg class="piggy-svg" viewBox="0 0 140 130" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="pBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffb3c6"/><stop offset="100%" stop-color="#f06292"/>
+            </linearGradient>
+            <linearGradient id="pCoin" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#eab308"/>
+            </linearGradient>
+        </defs>
+        <g class="piggy-coin">
+            <circle cx="68" cy="18" r="11" fill="url(#pCoin)" stroke="#ca8a04" stroke-width="1.5"/>
+            <text x="68" y="22.5" text-anchor="middle" font-size="13" font-weight="bold" fill="#854d0e">฿</text>
+        </g>
+        <path d="M22 72 Q10 60 18 50 Q25 44 24 62" fill="none" stroke="#f06292" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="64" cy="76" rx="40" ry="31" fill="url(#pBody)"/>
+        <rect x="40" y="99" width="11" height="16" rx="5.5" fill="#ec4899"/>
+        <rect x="57" y="101" width="11" height="15" rx="5.5" fill="#ec4899"/>
+        <rect x="75" y="101" width="11" height="15" rx="5.5" fill="#ec4899"/>
+        <rect x="90" y="98" width="11" height="16" rx="5.5" fill="#ec4899"/>
+        <rect x="56" y="45" width="20" height="4.5" rx="2.2" fill="#831843" opacity="0.55"/>
+        <circle cx="100" cy="64" r="21" fill="url(#pBody)"/>
+        <ellipse cx="94" cy="46" rx="7" ry="6" fill="#f06292" transform="rotate(-15,94,46)"/>
+        <ellipse cx="94" cy="46" rx="4" ry="3.5" fill="#fbcfe8" transform="rotate(-15,94,46)"/>
+        <ellipse cx="115" cy="70" rx="10" ry="7.5" fill="#fbcfe8"/>
+        <circle cx="112" cy="70" r="2" fill="#be185d"/>
+        <circle cx="118" cy="70" r="2" fill="#be185d"/>
+        <circle cx="102" cy="58" r="4" fill="#ffffff"/>
+        <circle cx="103" cy="58" r="2.3" fill="#0f172a"/>
+        <circle cx="104" cy="57" r="0.9" fill="#ffffff"/>
+        <ellipse cx="97" cy="69" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.55"/>
+        <path d="M104 77 Q108 81 113 77" fill="none" stroke="#9d174d" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div class="piggy-shadow"></div>
+</div>
+
+<script src="sync.js"></script>
+<script>
+    const THAI_MONTHS_FULL = [
+        'มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
+        'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'
+    ];
+    const monthNames = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+    const params = new URLSearchParams(window.location.search);
+    let selectedYear = parseInt(params.get('year'), 10) || new Date().getFullYear();
+
+    let incomeData = new Array(12).fill(0);
+    let expenseData = new Array(12).fill(0);
+    let balanceData = new Array(12).fill(0);
+    let barChartInstance = null;
+    let lineChartInstance = null;
+
+    function fmt2(n) {
+        return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function initYearSelect() {
+        const sel = document.getElementById('year-select');
+        sel.innerHTML = '';
+        const minY = Math.min(2023, selectedYear);
+        const maxY = Math.max(2032, selectedYear);
+        for (let y = minY; y <= maxY; y++) {
+            const opt = document.createElement('option');
+            opt.value = y;
+            opt.textContent = 'ปี ' + y;
+            if (y === selectedYear) opt.selected = true;
+            sel.appendChild(opt);
+        }
+        sel.addEventListener('change', onYearChange);
+    }
+
+    function onYearChange() {
+        selectedYear = parseInt(document.getElementById('year-select').value, 10);
+        const url = new URL(window.location);
+        url.searchParams.set('year', selectedYear);
+        window.history.replaceState({}, '', url);
+        renderYearlyPage();
+    }
+
+    async function renderYearlyPage() {
+        document.getElementById('btn-back-home').href = 'index.html?year=' + selectedYear;
+        document.getElementById('table-year-label').textContent = selectedYear;
+
+        const allTx = await getAllLocalTransactions();
+        const yearStr = String(selectedYear);
+
+        incomeData = new Array(12).fill(0);
+        expenseData = new Array(12).fill(0);
+        const investData = new Array(12).fill(0);
+        balanceData = new Array(12).fill(0);
+
+        for (const t of allTx) {
+            if (!t.date || !t.date.startsWith(yearStr + '-')) continue;
+            const mIdx = parseInt(t.date.substring(5, 7), 10) - 1;
+            if (mIdx < 0 || mIdx > 11) continue;
+            const amt = Number(t.amount || 0);
+            if (t.category === 'INCOME' || t.category === 'INCOME_LINEMAN') {
+                incomeData[mIdx] += amt;
+            } else {
+                expenseData[mIdx] += amt;
+                if (t.category === 'INVESTMENT') investData[mIdx] += amt;
+            }
+        }
+
+        let yearlyIncome = 0, yearlyExpense = 0, yearlyInvestment = 0;
+        const tbody = document.getElementById('yearly-tbody');
+        tbody.innerHTML = '';
+
+        for (let i = 0; i < 12; i++) {
+            const inc = incomeData[i];
+            const exp = expenseData[i];
+            const inv = investData[i];
+            const bal = inc - exp;
+            balanceData[i] = bal;
+
+            yearlyIncome += inc;
+            yearlyExpense += exp;
+            yearlyInvestment += inv;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><a href="index.html?month=${i + 1}&year=${selectedYear}" class="month-link">${THAI_MONTHS_FULL[i]}</a></td>
+                <td class="positive num">${fmt2(inc)}</td>
+                <td class="negative num">${fmt2(exp)}</td>
+                <td class="invest-col num">${fmt2(inv)}</td>
+                <td class="num ${bal >= 0 ? 'positive' : 'negative'}">${fmt2(bal)}</td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        const yearlyBalance = yearlyIncome - yearlyExpense;
+        document.getElementById('yearly-income').textContent = fmt2(yearlyIncome);
+        document.getElementById('yearly-expense').textContent = fmt2(yearlyExpense);
+        document.getElementById('yearly-balance').textContent = fmt2(yearlyBalance);
+        document.getElementById('yearly-invest').textContent = fmt2(yearlyInvestment);
+
+        document.getElementById('yearly-tfoot').innerHTML = `
+            <tr>
+                <td style="color:var(--accent);">รวมทั้งปี</td>
+                <td class="positive num">${fmt2(yearlyIncome)}</td>
+                <td class="negative num">${fmt2(yearlyExpense)}</td>
+                <td class="invest-col num">${fmt2(yearlyInvestment)}</td>
+                <td class="num ${yearlyBalance >= 0 ? 'positive' : 'negative'}">${fmt2(yearlyBalance)}</td>
+            </tr>
+        `;
+
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        renderYearlyCharts(currentTheme);
+    }
+
+    function renderYearlyCharts(theme) {
+        const isDark = theme === 'dark';
+        const textColor = isDark ? '#a5b4c8' : '#334155';
+        const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(15,23,42,0.06)';
+
+        Chart.defaults.color = textColor;
+        Chart.defaults.font.family = 'Sarabun';
+
+        if (barChartInstance) barChartInstance.destroy();
+        if (lineChartInstance) lineChartInstance.destroy();
+
+        barChartInstance = new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: {
+                labels: monthNames,
+                datasets: [
+                    { label: 'รายรับ',  data: incomeData,  backgroundColor: 'rgba(22,163,74,0.75)',  borderColor: '#16a34a', borderWidth: 1, borderRadius: 6 },
+                    { label: 'รายจ่าย', data: expenseData, backgroundColor: 'rgba(220,38,38,0.75)', borderColor: '#dc2626', borderWidth: 1, borderRadius: 6 }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top', labels: { padding: 16, font: { family: 'Sarabun', size: 13 } } },
+                    tooltip: { callbacks: { label: ctx => ' ฿' + ctx.parsed.y.toLocaleString('th-TH', { minimumFractionDigits: 2 }) } }
+                },
+                scales: {
+                    x: { grid: { color: gridColor } },
+                    y: { beginAtZero: true, grid: { color: gridColor }, ticks: { callback: val => '฿' + val.toLocaleString('th-TH') } }
+                }
+            }
+        });
+
+        const cumulative = [];
+        let running = 0;
+        for (let i = 0; i < 12; i++) {
+            running += balanceData[i];
+            cumulative.push(parseFloat(running.toFixed(2)));
+        }
+
+        lineChartInstance = new Chart(document.getElementById('lineChart'), {
+            type: 'line',
+            data: {
+                labels: monthNames,
+                datasets: [{
+                    label: 'ยอดคงเหลือสะสม',
+                    data: cumulative,
+                    borderColor: '#2563eb',
+                    backgroundColor: isDark ? 'rgba(96,165,250,0.12)' : 'rgba(37,99,235,0.09)',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#2563eb',
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true,
+                    tension: 0.35
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top', labels: { padding: 16, font: { family: 'Sarabun', size: 13 } } },
+                    tooltip: { callbacks: { label: ctx => ' ฿' + ctx.parsed.y.toLocaleString('th-TH', { minimumFractionDigits: 2 }) } }
+                },
+                scales: {
+                    x: { grid: { color: gridColor } },
+                    y: { grid: { color: gridColor }, ticks: { callback: val => '฿' + val.toLocaleString('th-TH') } }
+                }
+            }
+        });
+    }
+
+    const PIGGY_QUOTES = ['ออมวันนี้ รวยวันหน้า! 💰', 'เฮงๆ รวยๆ นะครับ! 🐷✨', 'เก็บเล็กผสมน้อย! 🌟'];
+    let piggyBubbleTimer = null;
+
+    function loadSettings() {
+        const defaults = {
+            dark: (localStorage.getItem('omngoen_theme') || 'light') === 'dark',
+            piggy: true, charts: true, budget: true, chips: true, autoSync: true
+        };
+        try {
+            const raw = localStorage.getItem('hengheng_settings');
+            return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+        } catch (_) { return defaults; }
+    }
+
+    function applySettings(s) {
+        const theme = s.dark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('opt-dark').checked = s.dark;
+        document.getElementById('opt-piggy').checked = s.piggy;
+        document.getElementById('opt-charts').checked = s.charts;
+        document.getElementById('opt-autosync').checked = s.autoSync;
+        document.getElementById('piggy-widget').style.display = s.piggy ? 'flex' : 'none';
+        document.getElementById('yearly-bar-panel').style.display = s.charts ? 'block' : 'none';
+        document.getElementById('yearly-line-panel').style.display = s.charts ? 'block' : 'none';
+        renderYearlyCharts(theme);
+    }
+
+    function toggleSettingsMenu(e) {
+        e.stopPropagation();
+        document.getElementById('settings-menu').classList.toggle('open');
+    }
+
+    document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('settings-wrap');
+        const menu = document.getElementById('settings-menu');
+        if (wrap && menu && !wrap.contains(e.target)) menu.classList.remove('open');
+    });
+
+    function onSettingChange(key, value) {
+        const s = loadSettings();
+        s[key] = value;
+        localStorage.setItem('hengheng_settings', JSON.stringify(s));
+        localStorage.setItem('omngoen_theme', s.dark ? 'dark' : 'light');
+        applySettings(s);
+    }
+
+    function pokePiggy() {
+        const widget = document.getElementById('piggy-widget');
+        const bubble = document.getElementById('piggy-bubble');
+        if (!widget || widget.style.display === 'none') return;
+        bubble.textContent = PIGGY_QUOTES[Math.floor(Math.random() * PIGGY_QUOTES.length)];
+        widget.classList.remove('excited');
+        void widget.offsetWidth;
+        widget.classList.add('excited', 'show-bubble');
+        clearTimeout(piggyBubbleTimer);
+        piggyBubbleTimer = setTimeout(() => widget.classList.remove('show-bubble'), 2200);
+    }
+
+    async function exportYearlyCsv() {
+        const allTx = await getAllLocalTransactions();
+        const yearStr = String(selectedYear);
+        const byMonth = Array.from({ length: 12 }, () => ({ inc: 0, exp: 0, inv: 0 }));
+        for (const t of allTx) {
+            if (!t.date || !t.date.startsWith(yearStr + '-')) continue;
+            const mIdx = parseInt(t.date.substring(5, 7), 10) - 1;
+            if (mIdx < 0 || mIdx > 11) continue;
+            const amt = Number(t.amount || 0);
+            if (t.category === 'INCOME' || t.category === 'INCOME_LINEMAN') {
+                byMonth[mIdx].inc += amt;
+            } else {
+                byMonth[mIdx].exp += amt;
+                if (t.category === 'INVESTMENT') byMonth[mIdx].inv += amt;
+            }
+        }
+        const lines = ['\uFEFFเดือน,รายรับ,รายจ่าย,การลงทุน,คงเหลือ'];
+        let ti = 0, te = 0, tinv = 0;
+        for (let i = 0; i < 12; i++) {
+            const { inc, exp, inv } = byMonth[i];
+            lines.push(`${THAI_MONTHS_FULL[i]},${inc},${exp},${inv},${inc - exp}`);
+            ti += inc; te += exp; tinv += inv;
+        }
+        lines.push(`รวมทั้งปี,${ti},${te},${tinv},${ti - te}`);
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `hengheng_yearly_${selectedYear}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+    }
+
+    initYearSelect();
+    applySettings(loadSettings());
+    renderYearlyPage();
+
+    window.addEventListener('omngoen:synced', () => {
+        renderYearlyPage();
+    });
+</script>
+</body>
+</html>

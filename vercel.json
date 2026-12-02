@@ -1,0 +1,15 @@
+{
+  "rewrites": [
+    { "source": "/yearly", "destination": "/yearly.html" },
+    { "source": "/export-csv", "destination": "/api/export-csv" },
+    { "source": "/export-csv-yearly", "destination": "/api/export-csv-yearly" }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    }
+  ]
+}

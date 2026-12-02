@@ -1,0 +1,16 @@
+{
+  "name": "hengheng",
+  "version": "1.0.0",
+  "description": "hengheng - ระบบจัดการรายรับรายจ่าย (Vercel + Supabase + PWA Offline)",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "engines": {
+    "node": ">=20.x"
+  }
+}

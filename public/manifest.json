@@ -1,0 +1,17 @@
+{
+  "name": "hengheng - ระบบจัดการรายรับรายจ่าย",
+  "short_name": "hengheng",
+  "description": "แอปพลิเคชันบันทึกรายรับรายจ่ายแบบออฟไลน์และซิงค์ข้ามเครื่อง",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#d97706",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

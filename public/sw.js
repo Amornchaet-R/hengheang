@@ -1,4 +1,4 @@
-const CACHE_NAME = 'omngoen-vercel-v2';
+const CACHE_NAME = 'hengheng-v3';
 const STATIC_ASSETS = [
     './',
     'index.html',

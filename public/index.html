@@ -629,6 +629,55 @@
             .piggy-svg { width: 38px; height: 38px; }
             .piggy-shadow { width: 22px; height: 4px; }
         }
+
+        /* ===== HISTORY CATEGORY FILTER CHIPS ===== */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .filter-chip {
+            padding: 7px 13px;
+            min-height: 36px;
+            border-radius: 999px;
+            font-size: 0.84em;
+            font-weight: 700;
+            font-family: 'Sarabun', sans-serif;
+            background: var(--surface);
+            color: var(--text2);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            box-shadow: var(--shadow-sm);
+        }
+        .filter-chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-1px);
+        }
+        .filter-chip.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+            box-shadow: 0 3px 10px rgba(217, 119, 6, 0.25);
+        }
+        [data-theme="dark"] .filter-chip.active { color: #0f172a; }
+        .filter-sum-badge {
+            background: var(--green-soft);
+            color: var(--green);
+            border: 1px solid rgba(22, 163, 74, 0.25);
+            font-size: 0.78em;
+            padding: 3px 11px;
+            border-radius: 999px;
+            font-weight: 800;
+            display: none;
+        }
+        .filter-sum-badge.expense {
+            background: var(--red-soft);
+            color: var(--red);
+            border-color: rgba(220, 38, 38, 0.25);
+        }
     </style>
 </head>
 <body>
@@ -852,7 +901,20 @@
             <div class="section-title">
                 📋 ประวัติรายการ <span id="tx-month-title"></span>
                 <span class="badge" id="tx-count-badge">0 รายการ</span>
+                <span class="filter-sum-badge num" id="tx-filter-sum"></span>
             </div>
+        </div>
+        <div class="filter-bar" id="history-filter-bar">
+            <button type="button" class="filter-chip active" data-cat="ALL" onclick="setHistoryFilter('ALL')">📋 ทั้งหมด</button>
+            <button type="button" class="filter-chip" data-cat="ALL_INCOME" onclick="setHistoryFilter('ALL_INCOME')">💰 รายรับทั้งหมด</button>
+            <button type="button" class="filter-chip" data-cat="FOOD" onclick="setHistoryFilter('FOOD')">🍔 อาหาร</button>
+            <button type="button" class="filter-chip" data-cat="FUEL" onclick="setHistoryFilter('FUEL')">⛽ น้ำมัน</button>
+            <button type="button" class="filter-chip" data-cat="LUXURY" onclick="setHistoryFilter('LUXURY')">🍰 ฟุ่มเฟือย</button>
+            <button type="button" class="filter-chip" data-cat="NECESSARY" onclick="setHistoryFilter('NECESSARY')">🧾 จำเป็น</button>
+            <button type="button" class="filter-chip" data-cat="INVESTMENT" onclick="setHistoryFilter('INVESTMENT')">📈 ลงทุน</button>
+            <button type="button" class="filter-chip" data-cat="OTHER" onclick="setHistoryFilter('OTHER')">📦 อื่นๆ</button>
+            <button type="button" class="filter-chip" data-cat="INCOME" onclick="setHistoryFilter('INCOME')">💵 รายรับทั่วไป</button>
+            <button type="button" class="filter-chip" data-cat="INCOME_LINEMAN" onclick="setHistoryFilter('INCOME_LINEMAN')">🛵 ไลน์แมน</button>
         </div>
         <div class="tx-wrap" id="tx-wrap"></div>
 
@@ -917,6 +979,7 @@
     let currentMonth = parseInt(urlParams.get('month'), 10) || (now.getMonth() + 1);
     let currentYear  = parseInt(urlParams.get('year'), 10)  || now.getFullYear();
     let currentKeyword = (urlParams.get('keyword') || '').trim();
+    let currentCatFilter = 'ALL';
 
     let mainChartInstance = null;
     let expenseChartInstance = null;
@@ -1000,6 +1063,14 @@
         renderPage();
     }
 
+    function setHistoryFilter(cat) {
+        currentCatFilter = cat || 'ALL';
+        document.querySelectorAll('#history-filter-bar .filter-chip').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-cat') === currentCatFilter);
+        });
+        renderPage();
+    }
+
     function onSearchSubmit(e) {
         e.preventDefault();
         currentKeyword = document.getElementById('keyword-input').value.trim();
@@ -1030,9 +1101,15 @@
         ]);
 
         const monthList = filterMonth(allTx, currentMonth, currentYear);
-        const displayList = currentKeyword
+        let displayList = currentKeyword
             ? monthList.filter(t => (t.note || '').toLowerCase().includes(currentKeyword.toLowerCase()))
             : monthList;
+
+        if (currentCatFilter === 'ALL_INCOME') {
+            displayList = displayList.filter(t => t.category === 'INCOME' || t.category === 'INCOME_LINEMAN');
+        } else if (currentCatFilter !== 'ALL') {
+            displayList = displayList.filter(t => t.category === currentCatFilter);
+        }
 
         const prevD = new Date(currentYear, currentMonth - 2, 1);
         const prevList = filterMonth(allTx, prevD.getMonth() + 1, prevD.getFullYear());
@@ -1072,6 +1149,17 @@
 
         document.getElementById('tx-month-title').textContent = THAI_MONTHS[currentMonth - 1];
         document.getElementById('tx-count-badge').textContent = `${displayList.length} รายการ`;
+
+        const filterSumEl = document.getElementById('tx-filter-sum');
+        if (currentCatFilter !== 'ALL' && displayList.length > 0) {
+            const catSum = displayList.reduce((s, t) => s + Number(t.amount || 0), 0);
+            const isIncFilter = currentCatFilter === 'ALL_INCOME' || currentCatFilter === 'INCOME' || currentCatFilter === 'INCOME_LINEMAN';
+            filterSumEl.textContent = `รวม ฿${fmt2(catSum)}`;
+            filterSumEl.className = 'filter-sum-badge num' + (isIncFilter ? '' : ' expense');
+            filterSumEl.style.display = 'inline-block';
+        } else {
+            filterSumEl.style.display = 'none';
+        }
 
         const txWrap = document.getElementById('tx-wrap');
         if (displayList.length > 0) {
@@ -1118,7 +1206,7 @@
                 </table>`;
         } else {
             let noticeHtml = '';
-            if (allTx.length > 0 && !currentKeyword) {
+            if (allTx.length > 0 && monthList.length === 0 && !currentKeyword) {
                 const latest = allTx.reduce((best, t) => (!best || t.date > best.date ? t : best), null);
                 if (latest && latest.date) {
                     const lm = parseInt(latest.date.substring(5, 7), 10);

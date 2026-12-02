@@ -549,52 +549,54 @@
         .switch input:checked + .slider { background: var(--accent); }
         .switch input:checked + .slider::before { transform: translateX(20px); }
 
-        /* ===== CUTE JUMPING PIGGY MASCOT ===== */
+        /* ===== CUTE JUMPING PIGGY MASCOT (NEXT TO LOGO IN HEADER) ===== */
+        .header-left { display: flex; align-items: center; gap: 10px; }
         .piggy-widget {
-            position: fixed;
-            right: 20px;
-            bottom: 20px;
-            z-index: 95;
+            position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
             cursor: pointer;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
+            flex-shrink: 0;
         }
         .piggy-bubble {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%) translateY(-4px);
             background: var(--surface);
             color: var(--text);
             border: 1px solid var(--border);
-            box-shadow: var(--shadow-sm);
-            padding: 5px 11px;
+            box-shadow: var(--shadow);
+            padding: 5px 12px;
             border-radius: 999px;
             font-size: 0.78em;
             font-weight: 700;
-            margin-bottom: 6px;
             white-space: nowrap;
             opacity: 0;
-            transform: translateY(6px);
             transition: all 0.25s ease;
             pointer-events: none;
+            z-index: 210;
         }
         .piggy-widget.show-bubble .piggy-bubble {
             opacity: 1;
-            transform: translateY(0);
+            transform: translateX(-50%) translateY(0);
         }
         .piggy-svg {
-            width: 68px;
-            height: 68px;
-            filter: drop-shadow(0 6px 12px rgba(240, 98, 146, 0.28));
+            width: 44px;
+            height: 44px;
+            filter: drop-shadow(0 3px 6px rgba(240, 98, 146, 0.25));
             animation: piggyHop 1.7s ease-in-out infinite;
             transform-origin: center bottom;
         }
         .piggy-shadow {
-            width: 42px;
-            height: 8px;
+            width: 26px;
+            height: 5px;
             background: rgba(15, 23, 42, 0.16);
             border-radius: 50%;
-            margin-top: -4px;
+            margin-top: -3px;
             animation: piggyShadow 1.7s ease-in-out infinite;
         }
         [data-theme="dark"] .piggy-shadow { background: rgba(0, 0, 0, 0.45); }
@@ -603,43 +605,80 @@
 
         @keyframes piggyHop {
             0%, 100% { transform: translateY(0) scale(1, 1); }
-            15%      { transform: translateY(3px) scale(1.06, 0.93); }
-            45%      { transform: translateY(-16px) scale(0.95, 1.06); }
-            70%      { transform: translateY(0) scale(1.04, 0.96); }
-            85%      { transform: translateY(-4px) scale(0.99, 1.02); }
+            15%      { transform: translateY(2px) scale(1.06, 0.93); }
+            45%      { transform: translateY(-8px) scale(0.95, 1.05); }
+            70%      { transform: translateY(0) scale(1.03, 0.97); }
+            85%      { transform: translateY(-2px) scale(0.99, 1.01); }
         }
         @keyframes piggyShadow {
-            0%, 100% { transform: scaleX(1); opacity: 0.8; }
+            0%, 100% { transform: scaleX(1); opacity: 0.75; }
             45%      { transform: scaleX(0.65); opacity: 0.35; }
         }
         @keyframes coinBounce {
             0%, 100% { transform: translateY(0); opacity: 0.95; }
-            45%      { transform: translateY(-8px); opacity: 1; }
+            45%      { transform: translateY(-5px); opacity: 1; }
         }
         @keyframes piggyExcited {
             0%   { transform: translateY(0) rotate(0deg) scale(1); }
-            30%  { transform: translateY(-26px) rotate(-10deg) scale(1.1); }
-            60%  { transform: translateY(-14px) rotate(10deg) scale(1.08); }
+            30%  { transform: translateY(-12px) rotate(-10deg) scale(1.1); }
+            60%  { transform: translateY(-6px) rotate(10deg) scale(1.08); }
             100% { transform: translateY(0) rotate(0deg) scale(1); }
         }
         @media (max-width: 680px) {
             .settings-menu { right: -40px; width: min(280px, calc(100vw - 24px)); }
-            .piggy-widget { right: 12px; bottom: 12px; }
-            .piggy-svg { width: 56px; height: 56px; }
-            .piggy-shadow { width: 34px; height: 6px; }
+            .piggy-svg { width: 38px; height: 38px; }
+            .piggy-shadow { width: 22px; height: 4px; }
         }
     </style>
 </head>
 <body>
 
 <header class="header">
-    <a class="header-brand" href="index.html">
-        <img src="logo.svg" class="header-logo" alt="logo">
-        <div>
-            <div class="header-title">hengheng</div>
-            <div class="header-subtitle">ระบบจัดการรายรับ-รายจ่าย</div>
+    <div class="header-left">
+        <a class="header-brand" href="index.html">
+            <img src="logo.svg" class="header-logo" alt="logo">
+            <div>
+                <div class="header-title">hengheng</div>
+                <div class="header-subtitle">ระบบจัดการรายรับ-รายจ่าย</div>
+            </div>
+        </a>
+        <div id="piggy-widget" class="piggy-widget" onclick="pokePiggy()" title="จิ้มน้องหมู!">
+            <svg class="piggy-svg" viewBox="0 0 140 130" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="pBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffb3c6"/><stop offset="100%" stop-color="#f06292"/>
+                    </linearGradient>
+                    <linearGradient id="pCoin" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#eab308"/>
+                    </linearGradient>
+                </defs>
+                <g class="piggy-coin">
+                    <circle cx="68" cy="18" r="11" fill="url(#pCoin)" stroke="#ca8a04" stroke-width="1.5"/>
+                    <text x="68" y="22.5" text-anchor="middle" font-size="13" font-weight="bold" fill="#854d0e">฿</text>
+                </g>
+                <path d="M22 72 Q10 60 18 50 Q25 44 24 62" fill="none" stroke="#f06292" stroke-width="4" stroke-linecap="round"/>
+                <ellipse cx="64" cy="76" rx="40" ry="31" fill="url(#pBody)"/>
+                <rect x="40" y="99" width="11" height="16" rx="5.5" fill="#ec4899"/>
+                <rect x="57" y="101" width="11" height="15" rx="5.5" fill="#ec4899"/>
+                <rect x="75" y="101" width="11" height="15" rx="5.5" fill="#ec4899"/>
+                <rect x="90" y="98" width="11" height="16" rx="5.5" fill="#ec4899"/>
+                <rect x="56" y="45" width="20" height="4.5" rx="2.2" fill="#831843" opacity="0.55"/>
+                <circle cx="100" cy="64" r="21" fill="url(#pBody)"/>
+                <ellipse cx="94" cy="46" rx="7" ry="6" fill="#f06292" transform="rotate(-15,94,46)"/>
+                <ellipse cx="94" cy="46" rx="4" ry="3.5" fill="#fbcfe8" transform="rotate(-15,94,46)"/>
+                <ellipse cx="115" cy="70" rx="10" ry="7.5" fill="#fbcfe8"/>
+                <circle cx="112" cy="70" r="2" fill="#be185d"/>
+                <circle cx="118" cy="70" r="2" fill="#be185d"/>
+                <circle cx="102" cy="58" r="4" fill="#ffffff"/>
+                <circle cx="103" cy="58" r="2.3" fill="#0f172a"/>
+                <circle cx="104" cy="57" r="0.9" fill="#ffffff"/>
+                <ellipse cx="97" cy="69" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.55"/>
+                <path d="M104 77 Q108 81 113 77" fill="none" stroke="#9d174d" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div class="piggy-shadow"></div>
+            <div id="piggy-bubble" class="piggy-bubble">สู้ๆ นะ เฮงๆ! 🐷</div>
         </div>
-    </a>
+    </div>
     <div class="header-actions">
         <div id="sync-status-badge" class="sync-badge sync-online" onclick="triggerSync()" title="คลิกเพื่อสั่งซิงค์ทันที">
             <span class="sync-dot dot-online"></span>
@@ -853,46 +892,6 @@
             <div class="budget-items" id="budget-items"></div>
         </div>
     </div>
-</div>
-
-<!-- Cute Jumping Piggy Mascot -->
-<div id="piggy-widget" class="piggy-widget" onclick="pokePiggy()" title="จิ้มน้องหมู!">
-    <div id="piggy-bubble" class="piggy-bubble">สู้ๆ นะ เฮงๆ! 🐷</div>
-    <svg class="piggy-svg" viewBox="0 0 140 130" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <linearGradient id="pBody" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ffb3c6"/>
-                <stop offset="100%" stop-color="#f06292"/>
-            </linearGradient>
-            <linearGradient id="pCoin" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fde047"/>
-                <stop offset="100%" stop-color="#eab308"/>
-            </linearGradient>
-        </defs>
-        <g class="piggy-coin">
-            <circle cx="68" cy="18" r="11" fill="url(#pCoin)" stroke="#ca8a04" stroke-width="1.5"/>
-            <text x="68" y="22.5" text-anchor="middle" font-size="13" font-weight="bold" fill="#854d0e">฿</text>
-        </g>
-        <path d="M22 72 Q10 60 18 50 Q25 44 24 62" fill="none" stroke="#f06292" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="64" cy="76" rx="40" ry="31" fill="url(#pBody)"/>
-        <rect x="40" y="99" width="11" height="16" rx="5.5" fill="#ec4899"/>
-        <rect x="57" y="101" width="11" height="15" rx="5.5" fill="#ec4899"/>
-        <rect x="75" y="101" width="11" height="15" rx="5.5" fill="#ec4899"/>
-        <rect x="90" y="98" width="11" height="16" rx="5.5" fill="#ec4899"/>
-        <rect x="56" y="45" width="20" height="4.5" rx="2.2" fill="#831843" opacity="0.55"/>
-        <circle cx="100" cy="64" r="21" fill="url(#pBody)"/>
-        <ellipse cx="94" cy="46" rx="7" ry="6" fill="#f06292" transform="rotate(-15,94,46)"/>
-        <ellipse cx="94" cy="46" rx="4" ry="3.5" fill="#fbcfe8" transform="rotate(-15,94,46)"/>
-        <ellipse cx="115" cy="70" rx="10" ry="7.5" fill="#fbcfe8"/>
-        <circle cx="112" cy="70" r="2" fill="#be185d"/>
-        <circle cx="118" cy="70" r="2" fill="#be185d"/>
-        <circle cx="102" cy="58" r="4" fill="#ffffff"/>
-        <circle cx="103" cy="58" r="2.3" fill="#0f172a"/>
-        <circle cx="104" cy="57" r="0.9" fill="#ffffff"/>
-        <ellipse cx="97" cy="69" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.55"/>
-        <path d="M104 77 Q108 81 113 77" fill="none" stroke="#9d174d" stroke-width="2" stroke-linecap="round"/>
-    </svg>
-    <div class="piggy-shadow"></div>
 </div>
 
 <script src="sync.js"></script>

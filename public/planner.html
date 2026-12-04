@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>hengheng - การบ้าน วันสอบ & วันสำคัญ</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#d97706">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script>
+        (function() {
+            const theme = localStorage.getItem('omngoen_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root, [data-theme="light"] {
+            --bg: #f3f6fb;
+            --surface: #ffffff;
+            --surface2: #f8fafc;
+            --surface3: #eef2f7;
+            --border: #e2e8f0;
+            --accent: #d97706;
+            --accent2: #e11d48;
+            --green: #15803d;
+            --green-soft: rgba(22, 163, 74, 0.11);
+            --red: #dc2626;
+            --red-soft: rgba(220, 38, 38, 0.1);
+            --blue: #1d4ed8;
+            --blue-soft: rgba(29, 78, 216, 0.1);
+            --purple: #7e22ce;
+            --purple-soft: rgba(126, 34, 206, 0.1);
+            --orange: #ea580c;
+            --orange-soft: rgba(234, 88, 12, 0.12);
+            --teal: #0f766e;
+            --teal-soft: rgba(15, 118, 110, 0.1);
+            --text: #0f172a;
+            --text2: #334155;
+            --text3: #64748b;
+            --radius: 18px;
+            --radius-sm: 12px;
+            --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+            --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface2: #1c222d;
+            --surface3: #252d3b;
+            --border: rgba(255, 255, 255, 0.09);
+            --accent: #f7c948;
+            --accent2: #ff9eb5;
+            --green: #4ade80;
+            --green-soft: rgba(74, 222, 128, 0.14);
+            --red: #f87171;
+            --red-soft: rgba(248, 113, 113, 0.15);
+            --blue: #60a5fa;
+            --blue-soft: rgba(96, 165, 250, 0.15);
+            --purple: #c084fc;
+            --purple-soft: rgba(192, 132, 252, 0.15);
+            --orange: #fb923c;
+            --orange-soft: rgba(251, 146, 60, 0.15);
+            --teal: #2dd4bf;
+            --teal-soft: rgba(45, 212, 191, 0.14);
+            --text: #e6edf3;
+            --text2: #b6c2d2;
+            --text3: #8b949e;
+            --radius: 18px;
+            --radius-sm: 12px;
+            --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+            --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            font-family: 'Sarabun', 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 16px;
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        button, a, select, input, textarea { touch-action: manipulation; }
+        .num { font-variant-numeric: tabular-nums; }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+        .header-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .header-logo {
+            width: 42px; height: 42px; border-radius: 12px;
+            background: linear-gradient(135deg, var(--surface), var(--surface2));
+            padding: 2px; box-shadow: 0 0 0 1px var(--accent);
+            flex-shrink: 0;
+        }
+        .header-title {
+            font-size: 1.35em; font-weight: 800; line-height: 1.15;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .header-subtitle { font-size: 0.8em; color: var(--text3); font-weight: 600; }
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .btn-nav-link {
+            background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+            padding: 8px 14px; min-height: 40px; border-radius: var(--radius-sm);
+            text-decoration: none; font-weight: 700; font-size: 0.88em;
+            display: inline-flex; align-items: center; gap: 6px;
+            transition: all 0.2s; cursor: pointer; font-family: 'Sarabun', sans-serif;
+        }
+        .btn-nav-link:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+        .btn-yearly {
+            background: linear-gradient(135deg, #6d28d9, #9333ea); color: white;
+            padding: 8px 14px; min-height: 40px; border-radius: var(--radius-sm); text-decoration: none;
+            font-weight: 700; font-size: 0.88em; border: none; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
+            transition: all 0.2s; box-shadow: 0 2px 10px rgba(109,40,217,0.25);
+        }
+        .btn-yearly:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(109,40,217,0.35); }
+
+        .sync-badge {
+            display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px;
+            min-height: 40px; border-radius: 999px; font-size: 0.82em; font-weight: 700;
+            background: var(--surface2); border: 1px solid var(--border);
+            cursor: pointer; transition: all 0.2s; user-select: none; color: var(--text);
+        }
+        .sync-badge:hover { border-color: var(--accent); }
+        .sync-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+        .dot-online  { background: #16a34a; box-shadow: 0 0 6px #16a34a; }
+        .dot-syncing { background: #d97706; box-shadow: 0 0 6px #d97706; animation: syncPulse 1s infinite; }
+        .dot-offline { background: #dc2626; box-shadow: 0 0 6px #dc2626; }
+        @keyframes syncPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .cloud-banner {
+            background: var(--orange-soft);
+            border: 1px solid var(--orange);
+            color: var(--text);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            font-size: 0.9em;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* ===== LAYOUT ===== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 20px calc(64px + env(safe-area-inset-bottom, 0px));
+        }
+
+        /* ===== STATS GRID (4 clean cards) ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 16px 18px; position: relative; overflow: hidden;
+            box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+        .stat-card.hw::before        { background: linear-gradient(90deg, var(--blue), #38bdf8); }
+        .stat-card.exam::before      { background: linear-gradient(90deg, var(--purple), var(--accent2)); }
+        .stat-card.important::before { background: linear-gradient(90deg, var(--teal), var(--accent)); }
+        .stat-card.urgent::before    { background: linear-gradient(90deg, var(--red), var(--orange)); }
+        .stat-label { font-size: 0.85em; color: var(--text2); font-weight: 700; margin-bottom: 4px; }
+        .stat-value { font-size: 1.75em; font-weight: 800; line-height: 1.15; }
+        .stat-card.hw .stat-value        { color: var(--blue); }
+        .stat-card.exam .stat-value      { color: var(--purple); }
+        .stat-card.important .stat-value { color: var(--teal); }
+        .stat-card.urgent .stat-value    { color: var(--red); }
+        .stat-sub { font-size: 0.8em; color: var(--text3); margin-top: 4px; }
+        .stat-icon { position: absolute; top: 14px; right: 16px; font-size: 1.45em; opacity: 0.26; }
+
+        /* ===== MAIN GRID ===== */
+        .planner-grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* ===== FORM CARD ===== */
+        .panel-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+        .panel-title {
+            font-size: 1.08em;
+            font-weight: 800;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+        }
+
+        .type-switch {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .type-btn {
+            border: 1.5px solid var(--border);
+            background: var(--surface2);
+            color: var(--text2);
+            padding: 10px 6px;
+            border-radius: var(--radius-sm);
+            font-family: 'Sarabun', sans-serif;
+            font-size: 0.88em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .type-btn:hover { border-color: var(--text3); }
+        .type-btn.active-hw {
+            background: var(--blue-soft);
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+        .type-btn.active-exam {
+            background: var(--purple-soft);
+            border-color: var(--purple);
+            color: var(--purple);
+        }
+        .type-btn.active-important {
+            background: var(--teal-soft);
+            border-color: var(--teal);
+            color: var(--teal);
+        }
+
+        .form-group { margin-bottom: 13px; }
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.86em;
+            font-weight: 700;
+            color: var(--text2);
+            margin-bottom: 5px;
+        }
+        .form-control {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 12px;
+            min-height: 42px;
+            border-radius: 10px;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 0.95em;
+            outline: none;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .form-control:focus {
+            border-color: var(--accent);
+            background: var(--surface);
+        }
+        textarea.form-control {
+            min-height: 88px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .quick-dates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .quick-date-btn {
+            background: var(--surface3);
+            border: 1px solid transparent;
+            color: var(--text2);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 0.78em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .quick-date-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .priority-pills {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .prio-pill {
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--text2);
+            padding: 8px 6px;
+            border-radius: 10px;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 0.86em;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.18s;
+        }
+        .prio-pill.active[data-prio="normal"] {
+            background: var(--green-soft); border-color: var(--green); color: var(--green);
+        }
+        .prio-pill.active[data-prio="high"] {
+            background: var(--orange-soft); border-color: var(--orange); color: var(--orange);
+        }
+        .prio-pill.active[data-prio="urgent"] {
+            background: var(--red-soft); border-color: var(--red); color: var(--red);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px 16px;
+            min-height: 46px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 1em;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 14px rgba(217,119,6,0.28);
+            margin-top: 4px;
+        }
+        .btn-submit:hover { filter: brightness(1.05); transform: translateY(-1px); }
+        .btn-cancel-edit {
+            width: 100%;
+            margin-top: 8px;
+            padding: 9px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--text2);
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+        }
+
+        .backup-bar {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+        .backup-bar .btn-mini { flex: 1; text-align: center; padding: 7px 10px; }
+
+        /* ===== TOOLBAR & FILTERS ===== */
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .filter-tab {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text2);
+            padding: 7px 13px;
+            min-height: 38px;
+            border-radius: 999px;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 0.86em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .filter-tab:hover { border-color: var(--accent); }
+        .filter-tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+        [data-theme="dark"] .filter-tab.active { color: #0f172a; }
+        .tab-count {
+            background: rgba(15, 23, 42, 0.08);
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 0.85em;
+        }
+        [data-theme="dark"] .tab-count { background: rgba(255, 255, 255, 0.12); }
+        .filter-tab.active .tab-count {
+            background: rgba(255, 255, 255, 0.25);
+            color: inherit;
+        }
+
+        .search-sort-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .search-sort-row input { flex: 1; min-width: 190px; background: var(--surface); }
+        .search-sort-row select { width: auto; min-width: 155px; background: var(--surface); }
+
+        /* ===== GROUP HEADINGS ===== */
+        .group-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 20px 0 10px;
+            font-size: 0.98em;
+            font-weight: 800;
+            color: var(--text);
+        }
+        .group-header:first-of-type { margin-top: 2px; }
+        .count-badge {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text2);
+            font-size: 0.8em;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        /* ===== REDESIGNED TASK / EXAM CARDS ===== */
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .item-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.18s, box-shadow 0.18s, opacity 0.2s;
+        }
+        .item-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        .item-card::before {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0; left: 0;
+            width: 5px;
+        }
+        .item-card.type-homework::before  { background: var(--blue); }
+        .item-card.type-exam::before      { background: linear-gradient(180deg, var(--purple), var(--accent2)); }
+        .item-card.type-important::before { background: linear-gradient(180deg, var(--teal), var(--accent)); }
+        .item-card.is-overdue::before     { background: var(--red); }
+        .item-card.is-done { opacity: 0.62; }
+        .item-card.is-done .item-title {
+            text-decoration: line-through;
+            color: var(--text3);
+        }
+
+        /* Mini Calendar Date Box */
+        .date-box {
+            width: 64px;
+            flex-shrink: 0;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            text-align: center;
+            padding: 9px 6px;
+            line-height: 1.15;
+        }
+        .date-box-day {
+            font-size: 1.55em;
+            font-weight: 800;
+            color: var(--text);
+        }
+        .date-box-month {
+            font-size: 0.82em;
+            font-weight: 700;
+            color: var(--text3);
+            margin-top: 2px;
+        }
+
+        .item-body {
+            flex: 1;
+            min-width: 0;
+        }
+        .item-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .item-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .tag {
+            font-size: 0.78em;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .tag-hw        { background: var(--blue-soft); color: var(--blue); }
+        .tag-exam      { background: var(--purple-soft); color: var(--purple); }
+        .tag-important { background: var(--teal-soft); color: var(--teal); }
+        .tag-subj      { background: var(--surface3); color: var(--text); font-size: 0.96em; font-weight: 800; padding: 4px 13px; border: 1px solid var(--border); }
+        .tag-urgent    { background: var(--red-soft); color: var(--red); }
+        .tag-high      { background: var(--orange-soft); color: var(--orange); }
+
+        .countdown-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 16px;
+            border-radius: 999px;
+            font-size: 1.08em;
+            font-weight: 800;
+            white-space: nowrap;
+            border: 1.5px solid currentColor;
+            letter-spacing: -0.1px;
+        }
+        .cd-overdue { background: var(--red-soft); color: var(--red); }
+        .cd-soon    { background: var(--orange-soft); color: var(--orange); }
+        .cd-normal  { background: var(--green-soft); color: var(--green); }
+        .cd-done    { background: var(--surface3); color: var(--text3); }
+
+        .item-title {
+            font-size: 1.12em;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.4;
+            word-break: break-word;
+        }
+        .item-note {
+            margin-top: 8px;
+            padding: 9px 12px;
+            background: var(--surface2);
+            border-left: 3px solid var(--border);
+            border-radius: 0 10px 10px 0;
+            font-size: 0.92em;
+            color: var(--text2);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .item-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+        .due-meta {
+            font-size: 0.82em;
+            color: var(--text3);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .item-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .btn-mini {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text2);
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 0.82em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-mini:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-mini.done-btn.is-checked {
+            background: var(--green-soft);
+            border-color: var(--green);
+            color: var(--green);
+        }
+        .btn-mini.done-btn:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+        .btn-mini.del:hover {
+            border-color: var(--red);
+            color: var(--red);
+            background: var(--red-soft);
+        }
+
+        .clear-done-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+
+        .empty-state {
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 44px 20px;
+            text-align: center;
+            color: var(--text3);
+        }
+        .empty-state-icon { font-size: 2.5em; margin-bottom: 8px; }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text);
+            color: var(--surface);
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 0.9em;
+            font-weight: 700;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transition: all 0.25s ease;
+            z-index: 300;
+            pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        /* ===== RESPONSIVE ===== */
+        .mobile-add-toggle {
+            display: none;
+            width: 100%;
+            padding: 13px 16px;
+            min-height: 48px;
+            border: none;
+            border-radius: var(--radius);
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 1em;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(217,119,6,0.25);
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 960px) {
+            .planner-grid { grid-template-columns: 1fr; gap: 16px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .mobile-add-toggle { display: flex; }
+            .form-panel { display: none; }
+            .form-panel.is-open { display: block; }
+            input, select, textarea { font-size: 16px !important; }
+        }
+        @media (max-width: 560px) {
+            .header { padding: 10px 14px; }
+            .header-actions { width: 100%; justify-content: space-between; }
+            .sync-badge { padding: 6px 10px; font-size: 0.78em; }
+            .btn-nav-link, .btn-yearly { padding: 7px 11px; font-size: 0.84em; }
+            .container { padding: 14px 12px calc(54px + env(safe-area-inset-bottom, 0px)); }
+            .stats-grid { gap: 10px; margin-bottom: 16px; }
+            .stat-card { padding: 14px; }
+            .item-card { padding: 14px; gap: 11px; }
+            .date-box { width: 52px; padding: 7px 4px; }
+            .date-box-day { font-size: 1.35em; }
+            .countdown-pill { font-size: 0.96em; padding: 5px 12px; }
+            .btn-mini { min-height: 36px; padding: 6px 11px; }
+            .form-row-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <a href="index.html" class="header-brand">
+        <img src="logo.svg" alt="hengheng" class="header-logo">
+        <div>
+            <div class="header-title">hengheng</div>
+            <div class="header-subtitle">โน๊ตการบ้าน วันสอบ & วันสำคัญ</div>
+        </div>
+    </a>
+    <div class="header-actions">
+        <div id="sync-status-badge" class="sync-badge sync-online" onclick="triggerSync()" title="คลิกเพื่อซิงค์ทันที">
+            <span class="sync-dot dot-online"></span>
+            <span class="sync-text">ออนไลน์</span>
+        </div>
+        <button id="theme-btn" class="btn-nav-link" type="button" onclick="toggleTheme()" title="สลับโหมดมืด/สว่าง">
+            <span id="theme-icon">🌙</span>
+            <span id="theme-label">โหมดมืด</span>
+        </button>
+        <a href="yearly.html" class="btn-yearly">📅 สรุปรายปี</a>
+        <a href="index.html" class="btn-nav-link">← กลับหน้าหลัก</a>
+    </div>
+</header>
+
+<div class="container">
+    <div id="cloud-setup-banner" class="cloud-banner">
+        <span>☁️ <strong>ยังไม่ได้สร้างตาราง <code>planner_items</code> ใน Supabase</strong> — ตอนนี้ข้อมูลยังเซฟในเครื่องให้ปกติ แต่ถ้าต้องการซิงค์ข้ามเครื่องให้นำ SQL ไปรันใน Supabase ก่อนนะครับ</span>
+    </div>
+    <!-- 4 Clean Summary Cards -->
+    <div class="stats-grid">
+        <div class="stat-card hw">
+            <div class="stat-icon">📝</div>
+            <div class="stat-label">การบ้านค้าง</div>
+            <div class="stat-value num" id="stat-hw">0</div>
+            <div class="stat-sub" id="stat-hw-sub">ไม่มีงานค้าง</div>
+        </div>
+        <div class="stat-card exam">
+            <div class="stat-icon">🎓</div>
+            <div class="stat-label">สอบที่รออยู่</div>
+            <div class="stat-value num" id="stat-exam">0</div>
+            <div class="stat-sub" id="stat-exam-sub">ยังไม่มีวันสอบ</div>
+        </div>
+        <div class="stat-card important">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-label">วันสำคัญ</div>
+            <div class="stat-value num" id="stat-important">0</div>
+            <div class="stat-sub" id="stat-important-sub">ยังไม่มีวันสำคัญ</div>
+        </div>
+        <div class="stat-card urgent">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-label">ด่วน (ใน 3 วัน)</div>
+            <div class="stat-value num" id="stat-urgent">0</div>
+            <div class="stat-sub" id="stat-urgent-sub">ยังไม่เร่ง</div>
+        </div>
+    </div>
+
+    <div class="planner-grid">
+        <button type="button" id="mobile-add-toggle" class="mobile-add-toggle" onclick="toggleMobileForm()">
+            ➕ เพิ่มการบ้าน / วันสอบ / วันสำคัญ
+        </button>
+        <!-- Left: Add / Edit Form -->
+        <div class="panel-card form-panel" id="form-panel">
+            <div class="panel-title">
+                <span id="form-heading">➕ เพิ่มรายการใหม่</span>
+            </div>
+
+            <form id="planner-form" onsubmit="handleSaveItem(event)">
+                <input type="hidden" id="edit-id" value="">
+
+                <div class="type-switch">
+                    <button type="button" id="btn-type-hw" class="type-btn active-hw" onclick="setItemType('homework')">
+                        📝 การบ้าน
+                    </button>
+                    <button type="button" id="btn-type-exam" class="type-btn" onclick="setItemType('exam')">
+                        🎓 วันสอบ
+                    </button>
+                    <button type="button" id="btn-type-important" class="type-btn" onclick="setItemType('important')">
+                        ⭐ วันสำคัญ
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="input-subject">วิชา / หมวด (ไม่ใส่ก็ได้)</label>
+                    <input type="text" id="input-subject" class="form-control" placeholder="เช่น แคลคูลัส, อังกฤษ, ส่วนตัว" maxlength="40">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="input-title" id="label-title">มีอะไรต้องทำ *</label>
+                    <input type="text" id="input-title" class="form-control" placeholder="เช่น ทำแบบฝึกหัดบทที่ 4 ข้อ 1-10" maxlength="80" required>
+                </div>
+
+                <div class="form-row-2">
+                    <div>
+                        <label class="form-label" for="input-date" id="label-date">ส่งวันไหน *</label>
+                        <input type="date" id="input-date" class="form-control" required>
+                    </div>
+                    <div>
+                        <label class="form-label" for="input-time">เวลา</label>
+                        <input type="time" id="input-time" class="form-control" value="23:59">
+                    </div>
+                </div>
+
+                <div class="quick-dates">
+                    <button type="button" class="quick-date-btn" onclick="setQuickDate(0)">วันนี้</button>
+                    <button type="button" class="quick-date-btn" onclick="setQuickDate(1)">พรุ่งนี้</button>
+                    <button type="button" class="quick-date-btn" onclick="setQuickDate(3)">อีก 3 วัน</button>
+                    <button type="button" class="quick-date-btn" onclick="setQuickDate(7)">อีก 7 วัน</button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">ความสำคัญ</label>
+                    <div class="priority-pills">
+                        <button type="button" class="prio-pill active" data-prio="normal" onclick="setPriority('normal')">ปกติ</button>
+                        <button type="button" class="prio-pill" data-prio="high" onclick="setPriority('high')">สำคัญ</button>
+                        <button type="button" class="prio-pill" data-prio="urgent" onclick="setPriority('urgent')">ด่วน</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="input-note">โน๊ตช่วยจำ</label>
+                    <textarea id="input-note" class="form-control" placeholder="เช่น ส่งทางไหน, ห้องสอบ, บทที่ออกสอบ..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit" id="btn-submit">💾 บันทึก</button>
+                <button type="button" class="btn-cancel-edit" id="btn-cancel-edit" onclick="resetForm()">ยกเลิกการแก้ไข</button>
+            </form>
+
+            <div class="backup-bar">
+                <button type="button" class="btn-mini" onclick="exportPlannerJson()">📤 สำรองข้อมูล</button>
+                <label class="btn-mini" style="cursor:pointer;">
+                    📥 นำเข้าไฟล์
+                    <input type="file" accept=".json" style="display:none" onchange="importPlannerJson(event)">
+                </label>
+            </div>
+        </div>
+
+        <!-- Right: List & Filters -->
+        <div>
+            <div class="filter-tabs" id="filter-tabs">
+                <button type="button" class="filter-tab active" data-filter="all" onclick="setFilter('all')">
+                    ทั้งหมด <span class="tab-count num" id="cnt-all">0</span>
+                </button>
+                <button type="button" class="filter-tab" data-filter="homework" onclick="setFilter('homework')">
+                    📝 การบ้าน <span class="tab-count num" id="cnt-homework">0</span>
+                </button>
+                <button type="button" class="filter-tab" data-filter="exam" onclick="setFilter('exam')">
+                    🎓 วันสอบ <span class="tab-count num" id="cnt-exam">0</span>
+                </button>
+                <button type="button" class="filter-tab" data-filter="important" onclick="setFilter('important')">
+                    ⭐ วันสำคัญ <span class="tab-count num" id="cnt-important">0</span>
+                </button>
+                <button type="button" class="filter-tab" data-filter="urgent" onclick="setFilter('urgent')">
+                    🔥 ใกล้ถึง <span class="tab-count num" id="cnt-urgent">0</span>
+                </button>
+                <button type="button" class="filter-tab" data-filter="done" onclick="setFilter('done')">
+                    ✅ เสร็จแล้ว <span class="tab-count num" id="cnt-done">0</span>
+                </button>
+            </div>
+
+            <div class="search-sort-row">
+                <input type="text" id="search-input" class="form-control" placeholder="🔍 ค้นหาวิชา, งาน, หรือโน๊ต..." oninput="renderList()">
+                <select id="sort-select" class="form-control" onchange="renderList()">
+                    <option value="due">ใกล้ถึงก่อน</option>
+                    <option value="priority">สำคัญสุดก่อน</option>
+                    <option value="newest">เพิ่มล่าสุด</option>
+                </select>
+            </div>
+
+            <div id="clear-done-wrap" class="clear-done-wrap" style="display:none;">
+                <button type="button" class="btn-mini del" onclick="clearAllDone()">🧹 ล้างรายการที่เสร็จแล้ว</button>
+            </div>
+
+            <div id="planner-list-container"></div>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="sync.js"></script>
+<script>
+    const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    let items = [];
+    let currentType = 'homework';
+    let currentPriority = 'normal';
+    let currentFilter = 'all';
+
+    async function loadItems() {
+        try {
+            items = await getAllLocalPlannerItems();
+            if (!Array.isArray(items)) items = [];
+        } catch (e) {
+            items = [];
+        }
+    }
+
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function updateThemeBtn() {
+        const theme = document.documentElement.getAttribute('data-theme') || 'light';
+        document.getElementById('theme-icon').textContent = theme === 'dark' ? '☀️' : '🌙';
+        document.getElementById('theme-label').textContent = theme === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด';
+    }
+
+    function toggleTheme() {
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        const next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('omngoen_theme', next);
+        updateThemeBtn();
+    }
+
+    function toggleMobileForm(forceOpen) {
+        const panel = document.getElementById('form-panel');
+        const btn = document.getElementById('mobile-add-toggle');
+        if (!panel || !btn) return;
+        const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('is-open');
+        panel.classList.toggle('is-open', willOpen);
+        btn.textContent = willOpen ? '✖ ปิดฟอร์มเพิ่มรายการ' : '➕ เพิ่มการบ้าน / วันสอบ / วันสำคัญ';
+    }
+
+    function setQuickDate(offsetDays) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        document.getElementById('input-date').value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    function setItemType(type) {
+        currentType = type;
+        document.getElementById('btn-type-hw').className = 'type-btn' + (type === 'homework' ? ' active-hw' : '');
+        document.getElementById('btn-type-exam').className = 'type-btn' + (type === 'exam' ? ' active-exam' : '');
+        document.getElementById('btn-type-important').className = 'type-btn' + (type === 'important' ? ' active-important' : '');
+
+        if (type === 'exam') {
+            document.getElementById('label-title').textContent = 'สอบอะไร / รอบไหน *';
+            document.getElementById('input-title').placeholder = 'เช่น สอบกลางภาค, สอบย่อยบทที่ 3';
+            document.getElementById('label-date').textContent = 'สอบวันไหน *';
+            document.getElementById('input-note').placeholder = 'เช่น ห้องสอบ 302, บทที่ออกสอบ, ของที่ต้องเตรียม...';
+            if (!document.getElementById('edit-id').value) {
+                document.getElementById('input-time').value = '09:00';
+            }
+        } else if (type === 'important') {
+            document.getElementById('label-title').textContent = 'วันสำคัญอะไร *';
+            document.getElementById('input-title').placeholder = 'เช่น วันเกิด, วันส่งโปรเจกต์, วันหยุด';
+            document.getElementById('label-date').textContent = 'วันที่ *';
+            document.getElementById('input-note').placeholder = 'ใส่รายละเอียด, สถานที่, สิ่งที่ต้องจำ...';
+            if (!document.getElementById('edit-id').value) {
+                document.getElementById('input-time').value = '09:00';
+            }
+        } else {
+            document.getElementById('label-title').textContent = 'มีอะไรต้องทำ *';
+            document.getElementById('input-title').placeholder = 'เช่น ทำแบบฝึกหัดบทที่ 4 ข้อ 1-10';
+            document.getElementById('label-date').textContent = 'ส่งวันไหน *';
+            document.getElementById('input-note').placeholder = 'เช่น ส่งทางไหน, รายละเอียดที่อาจารย์สั่ง...';
+            if (!document.getElementById('edit-id').value) {
+                document.getElementById('input-time').value = '23:59';
+            }
+        }
+    }
+
+    function setPriority(prio) {
+        currentPriority = prio;
+        document.querySelectorAll('.prio-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.prio === prio);
+        });
+    }
+
+    function setFilter(filter) {
+        currentFilter = filter;
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.classList.toggle('active', tab.dataset.filter === filter);
+        });
+        renderList();
+    }
+
+    function getDueTimestamp(item) {
+        if (!item || !item.date) return NaN;
+        const dateStr = String(item.date).slice(0, 10);
+        const timeStr = String(item.time || (item.type === 'homework' ? '23:59' : '09:00')).slice(0, 5);
+        return new Date(`${dateStr}T${timeStr}:00`).getTime();
+    }
+
+    function getDateParts(item) {
+        if (!item || !item.date) return { day: '-', month: '-', year: '' };
+        const [y, m, d] = String(item.date).slice(0, 10).split('-').map(Number);
+        if (!y || !m || !d) return { day: '-', month: '-', year: '' };
+        return {
+            day: d,
+            month: THAI_MONTHS_SHORT[m - 1] || '',
+            year: y + 543
+        };
+    }
+
+    function formatThaiDateTime(item) {
+        const p = getDateParts(item);
+        const t = item.time ? String(item.time).slice(0, 5) : '';
+        const timePart = t ? ` • ${t} น.` : '';
+        return `${p.day} ${p.month} ${p.year}${timePart}`;
+    }
+
+    function getCountdownInfo(item, nowMs) {
+        if (item.done) {
+            return { text: 'เสร็จแล้ว ✓', cls: 'cd-done', overdue: false };
+        }
+
+        const dueMs = getDueTimestamp(item);
+        if (isNaN(dueMs)) {
+            return { text: 'ไม่ระบุเวลา', cls: 'cd-done', overdue: false };
+        }
+        const diffMs = dueMs - nowMs;
+
+        if (diffMs <= 0) {
+            const overMs = Math.abs(diffMs);
+            const days = Math.floor(overMs / 86400000);
+            const hours = Math.floor((overMs % 86400000) / 3600000);
+            const mins = Math.floor((overMs % 3600000) / 60000);
+            let txt = 'เลยกำหนด ';
+            if (days > 0) txt += `${days} วัน ${hours} ชม.`;
+            else if (hours > 0) txt += `${hours} ชม. ${mins} น.`;
+            else txt += `${Math.max(1, mins)} นาที`;
+            return { text: '⚠️ ' + txt, cls: 'cd-overdue', overdue: true };
+        }
+
+        const days = Math.floor(diffMs / 86400000);
+        const hours = Math.floor((diffMs % 86400000) / 3600000);
+        const mins = Math.floor((diffMs % 3600000) / 60000);
+
+        let text = '';
+        if (days >= 1) text = `เหลือ ${days} วัน ${hours} ชม.`;
+        else if (hours >= 1) text = `เหลือ ${hours} ชม. ${mins} น.`;
+        else text = `เหลือ ${Math.max(1, mins)} นาที!`;
+
+        const within3Days = diffMs <= 3 * 86400000;
+        const within1Day = diffMs <= 86400000;
+
+        return {
+            text: (within1Day ? '🔥 ' : within3Days ? '⏳ ' : '🕒 ') + text,
+            cls: within3Days ? 'cd-soon' : 'cd-normal',
+            overdue: false
+        };
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    let isSavingItem = false;
+    async function handleSaveItem(e) {
+        e.preventDefault();
+        if (isSavingItem) return;
+        const editId = document.getElementById('edit-id').value;
+        const subject = document.getElementById('input-subject').value.trim();
+        const title = document.getElementById('input-title').value.trim();
+        const date = document.getElementById('input-date').value;
+        const time = (document.getElementById('input-time').value || (currentType === 'homework' ? '23:59' : '09:00')).slice(0, 5);
+        const note = document.getElementById('input-note').value.trim();
+
+        if (!title || !date) {
+            showToast('กรุณากรอกข้อมูลให้ครบ');
+            return;
+        }
+
+        isSavingItem = true;
+        const submitBtn = document.getElementById('btn-submit');
+        submitBtn.disabled = true;
+
+        try {
+            if (editId) {
+                const existing = items.find(x => x.id === editId) || {};
+                await saveLocalPlannerItem({
+                    ...existing,
+                    id: editId,
+                    type: currentType,
+                    subject,
+                    title,
+                    date,
+                    time,
+                    priority: currentPriority,
+                    note
+                });
+                showToast('แก้ไขเรียบร้อย ✓');
+            } else {
+                await saveLocalPlannerItem({
+                    type: currentType,
+                    subject,
+                    title,
+                    date,
+                    time,
+                    priority: currentPriority,
+                    note,
+                    done: false
+                });
+                showToast('บันทึกเรียบร้อย ✓');
+            }
+
+            await loadItems();
+            resetForm();
+            toggleMobileForm(false);
+            renderAll();
+        } finally {
+            isSavingItem = false;
+            submitBtn.disabled = false;
+        }
+    }
+
+    function resetForm() {
+        document.getElementById('edit-id').value = '';
+        document.getElementById('planner-form').reset();
+        document.getElementById('form-heading').textContent = '➕ เพิ่มรายการใหม่';
+        document.getElementById('btn-submit').textContent = '💾 บันทึก';
+        document.getElementById('btn-cancel-edit').style.display = 'none';
+        toggleMobileForm(false);
+        setQuickDate(1);
+        setItemType('homework');
+        setPriority('normal');
+    }
+
+    function editItem(id) {
+        const item = items.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById('edit-id').value = item.id;
+        setItemType(item.type || 'homework');
+        setPriority(item.priority || 'normal');
+        document.getElementById('input-subject').value = item.subject || '';
+        document.getElementById('input-title').value = item.title || '';
+        document.getElementById('input-date').value = item.date || '';
+        document.getElementById('input-time').value = item.time || (item.type === 'exam' || item.type === 'important' ? '09:00' : '23:59');
+        document.getElementById('input-note').value = item.note || '';
+
+        document.getElementById('form-heading').textContent = '✏️ แก้ไขรายการ';
+        document.getElementById('btn-submit').textContent = '💾 บันทึกการแก้ไข';
+        document.getElementById('btn-cancel-edit').style.display = 'block';
+        toggleMobileForm(true);
+        document.getElementById('form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function toggleDone(id) {
+        const item = items.find(x => x.id === id);
+        if (!item) return;
+        item.done = !item.done;
+        await saveLocalPlannerItem(item);
+        await loadItems();
+        renderAll();
+        showToast(item.done ? 'ทำเสร็จแล้ว ✓' : 'ย้ายกลับเป็นค้างอยู่');
+    }
+
+    async function deleteItem(id) {
+        const item = items.find(x => x.id === id);
+        if (!item) return;
+        if (!confirm(`ลบ "${item.title}" ใช่ไหม?`)) return;
+        await deleteLocalPlannerItem(id);
+        await loadItems();
+        renderAll();
+        showToast('ลบแล้ว');
+    }
+
+    async function clearAllDone() {
+        const doneList = items.filter(x => x.done);
+        if (doneList.length === 0) return;
+        if (!confirm(`ลบรายการที่เสร็จแล้วทั้งหมด ${doneList.length} รายการใช่ไหม?`)) return;
+        await deleteLocalPlannerItemsBatch(doneList.map(x => x.id));
+        await loadItems();
+        renderAll();
+        showToast('ล้างรายการที่เสร็จแล้ว');
+    }
+
+    function renderStatsAndCounts() {
+        const nowMs = Date.now();
+        const pendingHw = items.filter(x => (!x.type || x.type === 'homework') && !x.done);
+        const pendingExam = items.filter(x => x.type === 'exam' && !x.done);
+        const pendingImportant = items.filter(x => x.type === 'important' && !x.done);
+        const doneItems = items.filter(x => x.done);
+        const urgentItems = items.filter(x => !x.done && (getDueTimestamp(x) - nowMs <= 3 * 86400000));
+        const overdueCount = items.filter(x => !x.done && getDueTimestamp(x) <= nowMs).length;
+
+        document.getElementById('stat-hw').textContent = pendingHw.length;
+        document.getElementById('stat-hw-sub').textContent =
+            pendingHw.length === 0 ? 'ไม่มีงานค้าง' : `รอส่ง ${pendingHw.length} งาน`;
+
+        document.getElementById('stat-exam').textContent = pendingExam.length;
+        if (pendingExam.length > 0) {
+            const nextExam = [...pendingExam].sort((a, b) => getDueTimestamp(a) - getDueTimestamp(b))[0];
+            const cd = getCountdownInfo(nextExam, nowMs);
+            document.getElementById('stat-exam-sub').textContent = `ใกล้สุด: ${cd.text.replace(/^[^\s]+\s/, '')}`;
+        } else {
+            document.getElementById('stat-exam-sub').textContent = 'ยังไม่มีวันสอบ';
+        }
+
+        document.getElementById('stat-important').textContent = pendingImportant.length;
+        if (pendingImportant.length > 0) {
+            const nextImp = [...pendingImportant].sort((a, b) => getDueTimestamp(a) - getDueTimestamp(b))[0];
+            const cdImp = getCountdownInfo(nextImp, nowMs);
+            document.getElementById('stat-important-sub').textContent = `ใกล้สุด: ${cdImp.text.replace(/^[^\s]+\s/, '')}`;
+        } else {
+            document.getElementById('stat-important-sub').textContent = 'ยังไม่มีวันสำคัญ';
+        }
+
+        document.getElementById('stat-urgent').textContent = urgentItems.length;
+        document.getElementById('stat-urgent-sub').textContent =
+            overdueCount > 0 ? `เลยกำหนด ${overdueCount} รายการ!` :
+            urgentItems.length > 0 ? 'รีบเคลียร์เลยนะ!' : 'ยังไม่เร่ง';
+
+        // Update filter tab counts
+        document.getElementById('cnt-all').textContent = items.length;
+        document.getElementById('cnt-homework').textContent = items.filter(x => !x.type || x.type === 'homework').length;
+        document.getElementById('cnt-exam').textContent = items.filter(x => x.type === 'exam').length;
+        document.getElementById('cnt-important').textContent = items.filter(x => x.type === 'important').length;
+        document.getElementById('cnt-urgent').textContent = urgentItems.length;
+        document.getElementById('cnt-done').textContent = doneItems.length;
+
+        document.getElementById('clear-done-wrap').style.display =
+            (currentFilter === 'done' && doneItems.length > 0) ? 'flex' : 'none';
+    }
+
+    function renderCard(item, nowMs) {
+        const cd = getCountdownInfo(item, nowMs);
+        const parts = getDateParts(item);
+        const isExam = item.type === 'exam';
+        const isImportant = item.type === 'important';
+        const prioBadge = item.priority === 'urgent'
+            ? '<span class="tag tag-urgent">🔴 ด่วน</span>'
+            : item.priority === 'high'
+                ? '<span class="tag tag-high">🟠 สำคัญ</span>'
+                : '';
+
+        const typeClass = isExam ? 'type-exam' : isImportant ? 'type-important' : 'type-homework';
+        const typeTagClass = isExam ? 'tag-exam' : isImportant ? 'tag-important' : 'tag-hw';
+        const typeLabel = isExam ? '🎓 วันสอบ' : isImportant ? '⭐ วันสำคัญ' : '📝 การบ้าน';
+
+        const cardClasses = [
+            'item-card',
+            typeClass,
+            cd.overdue ? 'is-overdue' : '',
+            item.done ? 'is-done' : ''
+        ].filter(Boolean).join(' ');
+
+        return `
+            <div class="${cardClasses}">
+                <div class="date-box">
+                    <div class="date-box-day num">${parts.day}</div>
+                    <div class="date-box-month">${parts.month}</div>
+                </div>
+                <div class="item-body">
+                    <div class="item-header-row">
+                        <div class="item-badges">
+                            <span class="tag ${typeTagClass}">${typeLabel}</span>
+                            ${item.subject ? `<span class="tag tag-subj">📚 ${escapeHtml(item.subject)}</span>` : ''}
+                            ${prioBadge}
+                        </div>
+                        <div class="countdown-pill ${cd.cls} num">${cd.text}</div>
+                    </div>
+                    <div class="item-title">${escapeHtml(item.title)}</div>
+                    ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
+                    <div class="item-footer">
+                        <div class="due-meta num">📅 ${formatThaiDateTime(item)}</div>
+                        <div class="item-actions">
+                            <button type="button" class="btn-mini done-btn ${item.done ? 'is-checked' : ''}" onclick="toggleDone('${escapeHtml(item.id)}')">
+                                ${item.done ? '↩️ ยังไม่เสร็จ' : '✓ เสร็จแล้ว'}
+                            </button>
+                            <button type="button" class="btn-mini" onclick="editItem('${escapeHtml(item.id)}')">✏️ แก้ไข</button>
+                            <button type="button" class="btn-mini del" onclick="deleteItem('${escapeHtml(item.id)}')">🗑️ ลบ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderList() {
+        const container = document.getElementById('planner-list-container');
+        const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+        const sortBy = document.getElementById('sort-select').value;
+        const nowMs = Date.now();
+
+        document.getElementById('clear-done-wrap').style.display =
+            (currentFilter === 'done' && items.some(x => x.done)) ? 'flex' : 'none';
+
+        let filtered = items.filter(item => {
+            const itemType = item.type || 'homework';
+            if (currentFilter === 'homework' && itemType !== 'homework') return false;
+            if (currentFilter === 'exam' && itemType !== 'exam') return false;
+            if (currentFilter === 'important' && itemType !== 'important') return false;
+            if (currentFilter === 'done' && !item.done) return false;
+            if (currentFilter === 'urgent') {
+                if (item.done) return false;
+                if (getDueTimestamp(item) - nowMs > 3 * 86400000) return false;
+            }
+            if (q) {
+                const hay = `${item.subject || ''} ${item.title || ''} ${item.note || ''}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        });
+
+        const prioWeight = { urgent: 3, high: 2, normal: 1 };
+        filtered.sort((a, b) => {
+            if (a.done !== b.done) return a.done ? 1 : -1;
+            if (sortBy === 'priority') {
+                const diff = (prioWeight[b.priority] || 1) - (prioWeight[a.priority] || 1);
+                if (diff !== 0) return diff;
+                return getDueTimestamp(a) - getDueTimestamp(b);
+            }
+            if (sortBy === 'newest') {
+                return (b.createdAt || 0) - (a.createdAt || 0);
+            }
+            return getDueTimestamp(a) - getDueTimestamp(b);
+        });
+
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <div style="font-weight:800; color:var(--text2); margin-bottom:4px;">ยังไม่มีรายการในหมวดนี้</div>
+                    <div style="font-size:0.92em;">เพิ่มโน๊ตการบ้าน วันสอบ หรือวันสำคัญทางด้านซ้ายได้เลย</div>
+                </div>
+            `;
+            return;
+        }
+
+        if (currentFilter === 'all') {
+            const importants = filtered.filter(x => x.type === 'important' && !x.done);
+            const exams = filtered.filter(x => x.type === 'exam' && !x.done);
+            const homeworks = filtered.filter(x => (!x.type || x.type === 'homework') && !x.done);
+            const dones = filtered.filter(x => x.done);
+
+            let html = '';
+            if (importants.length > 0) {
+                html += `
+                    <div class="group-header">
+                        <span>⭐ วันสำคัญ</span>
+                        <span class="count-badge num">${importants.length} วัน</span>
+                    </div>
+                    <div class="items-list">${importants.map(x => renderCard(x, nowMs)).join('')}</div>
+                `;
+            }
+            if (exams.length > 0) {
+                html += `
+                    <div class="group-header">
+                        <span>🎓 วันสอบ</span>
+                        <span class="count-badge num">${exams.length} วิชา</span>
+                    </div>
+                    <div class="items-list">${exams.map(x => renderCard(x, nowMs)).join('')}</div>
+                `;
+            }
+            if (homeworks.length > 0) {
+                html += `
+                    <div class="group-header">
+                        <span>📝 การบ้าน & งาน</span>
+                        <span class="count-badge num">${homeworks.length} งาน</span>
+                    </div>
+                    <div class="items-list">${homeworks.map(x => renderCard(x, nowMs)).join('')}</div>
+                `;
+            }
+            if (dones.length > 0) {
+                html += `
+                    <div class="group-header">
+                        <span>✅ เสร็จแล้ว</span>
+                        <span class="count-badge num">${dones.length} รายการ</span>
+                    </div>
+                    <div class="items-list">${dones.map(x => renderCard(x, nowMs)).join('')}</div>
+                `;
+            }
+            container.innerHTML = html;
+        } else {
+            container.innerHTML = `<div class="items-list">${filtered.map(x => renderCard(x, nowMs)).join('')}</div>`;
+        }
+    }
+
+    function renderAll() {
+        renderStatsAndCounts();
+        renderList();
+    }
+
+    function exportPlannerJson() {
+        const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hengheng-planner-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('ส่งออกข้อมูลแล้ว');
+    }
+
+    function importPlannerJson(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+            try {
+                const parsed = JSON.parse(reader.result);
+                if (!Array.isArray(parsed)) throw new Error('Invalid format');
+                const existingIds = new Set(items.map(x => x.id));
+                const toImport = parsed
+                    .filter(it => it && it.title && it.date && !existingIds.has(it.id))
+                    .map(it => ({
+                        ...it,
+                        id: it.id ? String(it.id).replace(/[^a-zA-Z0-9_-]/g, '') : undefined,
+                        date: String(it.date).slice(0, 10),
+                        time: it.time ? String(it.time).slice(0, 5) : undefined
+                    }));
+                if (toImport.length > 0) {
+                    await saveLocalPlannerItemsBatch(toImport);
+                    await loadItems();
+                    renderAll();
+                }
+                showToast(`นำเข้าเพิ่ม ${toImport.length} รายการ ✓`);
+            } catch (err) {
+                showToast('ไฟล์ไม่ถูกต้อง');
+            }
+            e.target.value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    // Init
+    updateThemeBtn();
+    setQuickDate(1);
+    loadItems().then(() => renderAll());
+
+    window.addEventListener('omngoen:synced', async () => {
+        document.getElementById('cloud-setup-banner').style.display =
+            window.plannerTableMissing ? 'flex' : 'none';
+        await loadItems();
+        renderAll();
+    });
+
+    // Update live countdown every 30 seconds
+    setInterval(renderAll, 30000);
+</script>
+</body>
+</html>

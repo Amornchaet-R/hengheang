@@ -1,8 +1,9 @@
-const CACHE_NAME = 'hengheng-v3';
+const CACHE_NAME = 'hengheng-v6';
 const STATIC_ASSETS = [
     './',
     'index.html',
     'yearly.html',
+    'planner.html',
     'logo.svg',
     'manifest.json',
     'sync.js',
@@ -55,6 +56,7 @@ self.addEventListener('fetch', event => {
                     if (cachedResponse) return cachedResponse;
                     if (event.request.mode === 'navigate') {
                         if (url.pathname === '/yearly') return caches.match('/yearly.html');
+                        if (url.pathname === '/planner') return caches.match('/planner.html');
                         return caches.match('/');
                     }
                     return new Response('Offline', { status: 503, statusText: 'Offline' });

@@ -7,9 +7,10 @@ const SUPABASE_REST_URL = 'https://kzajilltmfbpojfnqhdl.supabase.co/rest/v1';
 const SUPABASE_KEY = 'sb_publishable_CQiv5kYvNYuMOlrlNDL2xw_80lUZ1rN';
 
 const DB_NAME = 'omngoen_offline_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 let db = null;
 let isSyncing = false;
+window.plannerTableMissing = false;
 
 function supabaseHeaders(extra = {}) {
     return {
@@ -61,6 +62,41 @@ function mapBudgetToSupabase(b) {
     };
 }
 
+function mapPlannerFromSupabase(row) {
+    return {
+        id: row.id,
+        type: row.type || 'homework',
+        subject: row.subject || '',
+        title: row.title || '',
+        date: row.date || '',
+        time: row.time || (row.type === 'homework' ? '23:59' : '09:00'),
+        priority: row.priority || 'normal',
+        note: row.note || '',
+        done: Boolean(row.done),
+        createdAt: Number(row.created_at || row.updated_at || 0),
+        updatedAt: Number(row.updated_at || 0),
+        deleted: Boolean(row.deleted),
+        syncStatus: 'synced'
+    };
+}
+
+function mapPlannerToSupabase(p) {
+    return {
+        id: p.id,
+        type: p.type || 'homework',
+        subject: (p.subject || '').slice(0, 60),
+        title: (p.title || '').slice(0, 120),
+        date: p.date || '',
+        time: p.time || '23:59',
+        priority: p.priority || 'normal',
+        note: p.note || '',
+        done: Boolean(p.done),
+        created_at: Number(p.createdAt || p.updatedAt || Date.now()),
+        updated_at: Number(p.updatedAt || Date.now()),
+        deleted: Boolean(p.deleted)
+    };
+}
+
 function openLocalDB() {
     return new Promise((resolve, reject) => {
         if (db) return resolve(db);
@@ -75,12 +111,20 @@ function openLocalDB() {
             if (!d.objectStoreNames.contains('budgets')) {
                 d.createObjectStore('budgets', { keyPath: 'category' });
             }
+            if (!d.objectStoreNames.contains('planner_items')) {
+                const plStore = d.createObjectStore('planner_items', { keyPath: 'id' });
+                plStore.createIndex('syncStatus', 'syncStatus', { unique: false });
+            }
             if (!d.objectStoreNames.contains('meta')) {
                 d.createObjectStore('meta', { keyPath: 'key' });
             }
         };
         req.onsuccess = (e) => {
             db = e.target.result;
+            db.onversionchange = () => {
+                db.close();
+                db = null;
+            };
             resolve(db);
         };
         req.onerror = (e) => reject(e.target.error);
@@ -126,6 +170,140 @@ async function getAllLocalBudgets() {
         const req = tx.objectStore('budgets').getAll();
         req.onsuccess = () => resolve(req.result || []);
         req.onerror = () => resolve([]);
+    });
+}
+
+let plannerMigrationPromise = null;
+async function migratePlannerFromLocalStorage() {
+    if (plannerMigrationPromise) return plannerMigrationPromise;
+    plannerMigrationPromise = (async () => {
+        try {
+            const raw = localStorage.getItem('hengheng_planner_items');
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed) || parsed.length === 0) {
+                localStorage.removeItem('hengheng_planner_items');
+                return;
+            }
+            const database = await openLocalDB();
+            await new Promise((resolve, reject) => {
+                const tx = database.transaction('planner_items', 'readwrite');
+                const store = tx.objectStore('planner_items');
+                for (const it of parsed) {
+                    if (!it || !it.id) continue;
+                    store.put({
+                        ...it,
+                        syncStatus: 'pending',
+                        deleted: Boolean(it.deleted),
+                        updatedAt: Number(it.updatedAt || Date.now())
+                    });
+                }
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+            localStorage.removeItem('hengheng_planner_items');
+        } catch (_) {}
+    })();
+    return plannerMigrationPromise;
+}
+
+async function getAllLocalPlannerItems() {
+    await migratePlannerFromLocalStorage();
+    const database = await openLocalDB();
+    return new Promise((resolve) => {
+        const tx = database.transaction('planner_items', 'readonly');
+        const req = tx.objectStore('planner_items').getAll();
+        req.onsuccess = () => {
+            const list = (req.result || []).filter(p => !p.deleted);
+            resolve(list);
+        };
+        req.onerror = () => resolve([]);
+    });
+}
+
+async function saveLocalPlannerItem(itemData) {
+    const database = await openLocalDB();
+    if (!itemData.id) {
+        itemData.id = crypto.randomUUID
+            ? crypto.randomUUID()
+            : 'pl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+    }
+    itemData.createdAt = Number(itemData.createdAt || Date.now());
+    itemData.updatedAt = Date.now();
+    itemData.syncStatus = 'pending';
+    itemData.deleted = Boolean(itemData.deleted);
+
+    return new Promise((resolve, reject) => {
+        const tx = database.transaction('planner_items', 'readwrite');
+        tx.objectStore('planner_items').put(itemData);
+        tx.oncomplete = () => {
+            triggerSync();
+            resolve(itemData);
+        };
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+async function saveLocalPlannerItemsBatch(itemList) {
+    const database = await openLocalDB();
+    const now = Date.now();
+    return new Promise((resolve, reject) => {
+        const tx = database.transaction('planner_items', 'readwrite');
+        const store = tx.objectStore('planner_items');
+        for (const it of itemList) {
+            if (!it || !it.title || !it.date) continue;
+            store.put({
+                id: it.id || ('pl_' + now + '_' + Math.random().toString(36).slice(2, 7)),
+                type: it.type || 'homework',
+                subject: it.subject || '',
+                title: it.title,
+                date: it.date,
+                time: it.time || (it.type === 'homework' ? '23:59' : '09:00'),
+                priority: it.priority || 'normal',
+                note: it.note || '',
+                done: Boolean(it.done),
+                createdAt: Number(it.createdAt || now),
+                updatedAt: now,
+                deleted: false,
+                syncStatus: 'pending'
+            });
+        }
+        tx.oncomplete = () => {
+            triggerSync();
+            resolve();
+        };
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+async function deleteLocalPlannerItem(id) {
+    return deleteLocalPlannerItemsBatch([id]);
+}
+
+async function deleteLocalPlannerItemsBatch(ids) {
+    if (!ids || ids.length === 0) return;
+    const database = await openLocalDB();
+    const now = Date.now();
+    return new Promise((resolve, reject) => {
+        const tx = database.transaction('planner_items', 'readwrite');
+        const store = tx.objectStore('planner_items');
+        for (const id of ids) {
+            const req = store.get(id);
+            req.onsuccess = () => {
+                const item = req.result;
+                if (item) {
+                    item.deleted = true;
+                    item.syncStatus = 'pending';
+                    item.updatedAt = now;
+                    store.put(item);
+                }
+            };
+        }
+        tx.oncomplete = () => {
+            triggerSync();
+            resolve();
+        };
+        tx.onerror = () => reject(tx.error);
     });
 }
 
@@ -221,11 +399,13 @@ async function saveLocalBudget(category, amountLimit) {
 async function getPendingItems() {
     const database = await openLocalDB();
     return new Promise((resolve) => {
-        const tx = database.transaction(['transactions', 'budgets'], 'readonly');
+        const tx = database.transaction(['transactions', 'budgets', 'planner_items'], 'readonly');
         const txStore = tx.objectStore('transactions');
         const budgetStore = tx.objectStore('budgets');
+        const plannerStore = tx.objectStore('planner_items');
         const pendingTx = [];
         const pendingBudgets = [];
+        const pendingPlanner = [];
 
         txStore.openCursor().onsuccess = (e) => {
             const cursor = e.target.result;
@@ -247,7 +427,21 @@ async function getPendingItems() {
             }
         };
 
-        tx.oncomplete = () => resolve({ transactions: pendingTx, budgets: pendingBudgets });
+        plannerStore.openCursor().onsuccess = (e) => {
+            const cursor = e.target.result;
+            if (cursor) {
+                if (cursor.value.syncStatus === 'pending') {
+                    pendingPlanner.push(cursor.value);
+                }
+                cursor.continue();
+            }
+        };
+
+        tx.oncomplete = () => resolve({
+            transactions: pendingTx,
+            budgets: pendingBudgets,
+            plannerItems: pendingPlanner
+        });
     });
 }
 
@@ -329,7 +523,7 @@ async function syncWithServer() {
             fetchAllRowsFromSupabase('budgets', budgetQuery)
         ]);
 
-        // 3. Save to IndexedDB
+        // 3. Save transactions & budgets to IndexedDB
         const tx = database.transaction(['transactions', 'budgets'], 'readwrite');
         const txStore = tx.objectStore('transactions');
         const budgetStore = tx.objectStore('budgets');
@@ -347,6 +541,36 @@ async function syncWithServer() {
         remoteBudgetRows.forEach(row => budgetStore.put(mapBudgetFromSupabase(row)));
 
         await new Promise(r => { tx.oncomplete = r; });
+
+        // 4. Sync planner_items gracefully (so missing Supabase table won't break main sync)
+        try {
+            await migratePlannerFromLocalStorage();
+            const lastPlannerSyncTime = Number((await getMeta('lastPlannerSyncTime')) || 0);
+            if (pending.plannerItems.length > 0) {
+                await upsertToSupabase('planner_items', 'id', pending.plannerItems.map(mapPlannerToSupabase));
+            }
+            const plannerQuery = lastPlannerSyncTime === 0
+                ? 'select=id,type,subject,title,date,time,priority,note,done,created_at,updated_at,deleted&deleted=eq.false'
+                : `select=id,type,subject,title,date,time,priority,note,done,created_at,updated_at,deleted&updated_at=gt.${lastPlannerSyncTime}`;
+            const remotePlannerRows = await fetchAllRowsFromSupabase('planner_items', plannerQuery);
+
+            const pTx = database.transaction('planner_items', 'readwrite');
+            const pStore = pTx.objectStore('planner_items');
+            pending.plannerItems.forEach(p => {
+                p.syncStatus = 'synced';
+                pStore.put(p);
+            });
+            remotePlannerRows.forEach(row => pStore.put(mapPlannerFromSupabase(row)));
+            await new Promise(r => { pTx.oncomplete = r; });
+            await setMeta('lastPlannerSyncTime', syncStartTime);
+            window.plannerTableMissing = false;
+        } catch (plannerErr) {
+            console.warn('Planner cloud sync skipped:', plannerErr.message);
+            if (String(plannerErr.message || '').includes('404') || String(plannerErr.message || '').includes('PGRST205')) {
+                window.plannerTableMissing = true;
+            }
+        }
+
         await setMeta('lastSyncTime', syncStartTime);
 
         updateSyncBadge('online');

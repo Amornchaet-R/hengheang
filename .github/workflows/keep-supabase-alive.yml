@@ -1,0 +1,19 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # 02:00 UTC = 09:00 AM (UTC+7 Thailand) every Monday (1) and Thursday (4)
+    - cron: '0 2 * * 1,4'
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        run: |
+          status=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://kzajilltmfbpojfnqhdl.supabase.co/rest/v1/transactions?select=id&limit=1" \
+            -H "apikey: sb_publishable_CQiv5kYvNYuMOlrlNDL2xw_80lUZ1rN")
+          echo "Supabase HTTP status: $status"
+          test "$status" -ge 200 -a "$status" -lt 300

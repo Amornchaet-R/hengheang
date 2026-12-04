@@ -1,8 +1,15 @@
 {
   "rewrites": [
     { "source": "/yearly", "destination": "/yearly.html" },
+    { "source": "/planner", "destination": "/planner.html" },
     { "source": "/export-csv", "destination": "/api/export-csv" },
     { "source": "/export-csv-yearly", "destination": "/api/export-csv-yearly" }
+  ],
+  "crons": [
+    {
+      "path": "/api/keepalive",
+      "schedule": "0 2 * * 1,4"
+    }
   ],
   "headers": [
     {

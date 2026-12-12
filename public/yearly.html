@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>hengheng - สรุปรายปี</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#d97706">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="hengheng">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <script>
         (function() {
@@ -519,6 +522,20 @@
         renderYearlyPage();
     }
 
+    function isYearlyIncomeCategory(code) {
+        try {
+            const raw = localStorage.getItem('hengheng_categories');
+            if (raw) {
+                const list = JSON.parse(raw);
+                if (Array.isArray(list)) {
+                    const found = list.find(c => c && c.code === code);
+                    if (found) return found.type === 'income';
+                }
+            }
+        } catch (_) {}
+        return code === 'INCOME' || code === 'INCOME_LINEMAN';
+    }
+
     async function renderYearlyPage() {
         document.getElementById('btn-back-home').href = 'index.html?year=' + selectedYear;
         document.getElementById('table-year-label').textContent = selectedYear;
@@ -536,7 +553,7 @@
             const mIdx = parseInt(t.date.substring(5, 7), 10) - 1;
             if (mIdx < 0 || mIdx > 11) continue;
             const amt = Number(t.amount || 0);
-            if (t.category === 'INCOME' || t.category === 'INCOME_LINEMAN') {
+            if (isYearlyIncomeCategory(t.category)) {
                 incomeData[mIdx] += amt;
             } else {
                 expenseData[mIdx] += amt;
@@ -728,7 +745,7 @@
             const mIdx = parseInt(t.date.substring(5, 7), 10) - 1;
             if (mIdx < 0 || mIdx > 11) continue;
             const amt = Number(t.amount || 0);
-            if (t.category === 'INCOME' || t.category === 'INCOME_LINEMAN') {
+            if (isYearlyIncomeCategory(t.category)) {
                 byMonth[mIdx].inc += amt;
             } else {
                 byMonth[mIdx].exp += amt;

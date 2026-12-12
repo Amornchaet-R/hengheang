@@ -1,10 +1,13 @@
-const CACHE_NAME = 'hengheng-v6';
+const CACHE_NAME = 'hengheng-v11';
 const STATIC_ASSETS = [
     './',
     'index.html',
     'yearly.html',
     'planner.html',
     'logo.svg',
+    'apple-touch-icon.png',
+    'icon-192.png',
+    'icon-512.png',
     'manifest.json',
     'sync.js',
     'https://cdn.jsdelivr.net/npm/chart.js',

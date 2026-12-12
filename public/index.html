@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>hengheng - ระบบจัดการรายรับรายจ่าย</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#d97706">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="hengheng">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <script>
         (function() {
@@ -326,6 +329,80 @@
             cursor: pointer; transition: all 0.2s;
         }
         .btn-remove-row:hover { filter: brightness(0.95); }
+        .btn-manage-cat {
+            background: var(--surface2); border: 1px solid var(--border); color: var(--text2);
+            padding: 8px 14px; min-height: 40px; border-radius: 10px; font-size: 0.86em; font-weight: 700;
+            cursor: pointer; font-family: 'Sarabun', sans-serif; transition: all 0.2s;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-manage-cat:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ===== CATEGORY MODAL ===== */
+        .cat-modal-backdrop {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px); z-index: 400; display: none;
+            align-items: center; justify-content: center; padding: 16px;
+        }
+        .cat-modal-backdrop.open { display: flex; }
+        .cat-modal {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+            padding: 22px; box-shadow: var(--shadow);
+        }
+        .cat-modal-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            margin-bottom: 14px;
+        }
+        .cat-modal-head h3 { font-size: 1.1em; font-weight: 800; }
+        .cat-add-box {
+            background: var(--surface2); border: 1px solid var(--border); border-radius: 14px;
+            padding: 14px; margin-bottom: 16px;
+        }
+        .cat-add-grid {
+            display: grid; grid-template-columns: 74px 1fr 110px; gap: 8px; margin-bottom: 10px;
+        }
+        .cat-add-grid input, .cat-add-grid select {
+            background: var(--surface); border: 1px solid var(--border); color: var(--text);
+            padding: 8px 10px; min-height: 40px; border-radius: 10px;
+            font-family: 'Sarabun', sans-serif; font-size: 0.94em; outline: none;
+        }
+        .cat-emoji-picks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .cat-emoji-btn {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+            width: 34px; height: 34px; font-size: 1.05em; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .cat-emoji-btn:hover { border-color: var(--accent); transform: scale(1.08); }
+        .cat-list { display: flex; flex-direction: column; gap: 8px; }
+        .cat-list-row {
+            display: grid; grid-template-columns: 56px 1fr auto; gap: 8px; align-items: center;
+            background: var(--surface2); border: 1px solid var(--border); border-radius: 12px;
+            padding: 8px 10px;
+        }
+        .cat-list-row input {
+            background: var(--surface); border: 1px solid var(--border); color: var(--text);
+            padding: 6px 9px; min-height: 36px; border-radius: 8px;
+            font-family: 'Sarabun', sans-serif; font-size: 0.92em; width: 100%;
+        }
+        .cat-list-actions { display: flex; gap: 5px; align-items: center; }
+        .del-opt-card {
+            display: block; background: var(--surface2); border: 1.5px solid var(--border);
+            border-radius: 12px; padding: 12px; margin-bottom: 10px; cursor: pointer;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+        .del-opt-card.active { border-color: var(--accent); background: var(--surface); }
+        .del-opt-card.danger.active { border-color: var(--red); background: var(--red-soft); }
+        .del-opt-head { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.94em; }
+        .del-opt-body { margin-top: 8px; padding-left: 24px; }
+        .del-opt-body select, .del-opt-body input {
+            background: var(--surface); border: 1px solid var(--border); color: var(--text);
+            padding: 8px 10px; min-height: 38px; border-radius: 9px;
+            font-family: 'Sarabun', sans-serif; font-size: 0.92em; width: 100%; outline: none;
+        }
+        @media (max-width: 540px) {
+            .cat-add-grid { grid-template-columns: 70px 1fr; }
+            .cat-add-grid select { grid-column: 1 / -1; }
+        }
         .btn-save-all {
             width: 100%; padding: 13px; min-height: 48px;
             background: linear-gradient(135deg, #f59e0b, #d97706);
@@ -905,8 +982,9 @@
                         </tr>
                     </tbody>
                 </table>
-                <div style="display:flex;gap:10px;align-items:center;margin-top:10px;">
+                <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap;">
                     <button type="button" class="btn-add-row" onclick="addRow()">+ เพิ่มแถว</button>
+                    <button type="button" class="btn-manage-cat" onclick="openCategoryModal()">🏷️ เพิ่ม / แก้ไขหมวดหมู่</button>
                 </div>
                 <button type="submit" class="btn-save-all">💾 บันทึกทั้งหมด</button>
             </form>
@@ -971,22 +1049,206 @@
     </div>
 </div>
 
+<div id="cat-modal" class="cat-modal-backdrop" onclick="if(event.target===this) closeCategoryModal()">
+    <div class="cat-modal">
+        <div class="cat-modal-head">
+            <h3>🏷️ เพิ่ม / แก้ไขหมวดหมู่</h3>
+            <button type="button" class="btn-remove-row" onclick="closeCategoryModal()">✕</button>
+        </div>
+
+        <form class="cat-add-box" onsubmit="addCustomCategory(event)">
+            <div style="font-size:0.86em;font-weight:800;color:var(--text2);margin-bottom:8px;">➕ เพิ่มหมวดหมู่ใหม่</div>
+            <div class="cat-add-grid">
+                <input type="text" id="new-cat-icon" value="☕" maxlength="4" style="text-align:center;" title="ไอคอน" required>
+                <input type="text" id="new-cat-name" placeholder="ชื่อหมวดหมู่ เช่น ค่ากาแฟ" maxlength="30" required>
+                <select id="new-cat-type">
+                    <option value="expense">รายจ่าย</option>
+                    <option value="income">รายรับ</option>
+                </select>
+            </div>
+            <div class="cat-emoji-picks">
+                <button type="button" class="cat-emoji-btn" onclick="pickCatEmoji('☕')">☕</button>
+                <button type="button" class="cat-emoji-btn" onclick="pickCatEmoji('🍜')">🍜</button>
+                <button type="button" class="cat-emoji-btn" onclick="pickCatEmoji('🛒')">🛒</button>
+                <button type="button" class="cat-emoji-btn" onclick="pickCatEmoji('🏠')">🏠</button>
+                <button type="button" class="cat-emoji-btn" onclick="pickCatEmoji('🚗')">🚗</button>
+                <button type="button" class="cat-emoji-btn" onclick="pickCatEmoji('🎮')">🎮</button>
+                <button type="button" class="cat-emoji-btn" onclick="pickCatEmoji('💊')">💊</button>
+                <button type="button" class="cat-emoji-btn" onclick="pickCatEmoji('📱')">📱</button>
+                <button type="button" class="cat-emoji-btn" onclick="pickCatEmoji('🎁')">🎁</button>
+                <button type="button" class="cat-emoji-btn" onclick="pickCatEmoji('💸')">💸</button>
+                <button type="button" class="cat-emoji-btn" onclick="pickCatEmoji('🐶')">🐶</button>
+                <button type="button" class="cat-emoji-btn" onclick="pickCatEmoji('✈️')">✈️</button>
+            </div>
+            <button type="submit" class="btn-add-row" style="width:100%;">+ เพิ่มหมวดหมู่</button>
+        </form>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span style="font-size:0.86em;font-weight:800;color:var(--text2);">✏️ แก้ไขหมวดหมู่ที่มีอยู่</span>
+            <button type="button" class="btn-manage-cat" style="min-height:30px;padding:4px 10px;font-size:0.78em;" onclick="resetDefaultCategories()">รีเซ็ตค่าเริ่มต้น</button>
+        </div>
+        <div id="cat-manage-list" class="cat-list"></div>
+    </div>
+</div>
+
+<div id="cat-delete-modal" class="cat-modal-backdrop" style="z-index:420;" onclick="if(event.target===this) closeDeleteCatModal()">
+    <div class="cat-modal" style="max-width:460px;">
+        <div class="cat-modal-head">
+            <h3 id="del-cat-title">🗑️ ลบหมวดหมู่</h3>
+            <button type="button" class="btn-remove-row" onclick="closeDeleteCatModal()">✕</button>
+        </div>
+        <p id="del-cat-desc" style="font-size:0.9em;color:var(--text2);margin-bottom:14px;"></p>
+
+        <input type="hidden" id="del-cat-code" value="">
+
+        <div class="del-opt-card active" id="del-card-move" onclick="selectDeleteCatMode('move')">
+            <div class="del-opt-head">
+                <input type="radio" name="del-cat-mode" value="move" checked>
+                <span>📦 ย้ายรายการทั้งหมดไปหมวดหมู่ที่มีอยู่</span>
+            </div>
+            <div class="del-opt-body">
+                <select id="del-target-select" onclick="event.stopPropagation()"></select>
+            </div>
+        </div>
+
+        <div class="del-opt-card" id="del-card-new" onclick="selectDeleteCatMode('new')">
+            <div class="del-opt-head">
+                <input type="radio" name="del-cat-mode" value="new">
+                <span>➕ สร้างหมวดหมู่ใหม่แล้วย้ายไป</span>
+            </div>
+            <div class="del-opt-body">
+                <div style="display:grid;grid-template-columns:64px 1fr;gap:8px;margin-bottom:8px;">
+                    <input type="text" id="del-new-icon" value="🏷️" maxlength="4" style="text-align:center;" onclick="event.stopPropagation()">
+                    <input type="text" id="del-new-name" placeholder="ชื่อหมวดหมู่ใหม่..." maxlength="30" onclick="event.stopPropagation()">
+                </div>
+                <select id="del-new-type" onclick="event.stopPropagation()">
+                    <option value="expense">รายจ่าย</option>
+                    <option value="income">รายรับ</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="del-opt-card danger" id="del-card-purge" onclick="selectDeleteCatMode('purge')">
+            <div class="del-opt-head" style="color:var(--red);">
+                <input type="radio" name="del-cat-mode" value="purge">
+                <span>⚠️ ลบรายการทั้งหมดในหมวดนี้ทิ้งด้วย</span>
+            </div>
+            <div class="del-opt-body" style="font-size:0.84em;color:var(--text3);">
+                รายการเงินทั้งหมดที่เคยอยู่ในหมวดนี้จะถูกลบออกจากระบบ
+            </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:16px;">
+            <button type="button" class="btn-manage-cat" style="flex:1;justify-content:center;" onclick="closeDeleteCatModal()">ยกเลิก</button>
+            <button type="button" class="btn-remove-row" style="flex:1.4;font-family:'Sarabun',sans-serif;font-weight:800;min-height:42px;" onclick="confirmDeleteCategoryAction()">ยืนยันการลบ</button>
+        </div>
+    </div>
+</div>
+
 <script src="sync.js"></script>
 <script>
     const THAI_MONTHS = [
         'มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
         'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'
     ];
-    const CATEGORY_META = {
-        INCOME:         { name: 'รายรับทั่วไป',     icon: '💰' },
-        INCOME_LINEMAN: { name: 'รายรับ - ไลน์แมน', icon: '🛵' },
-        FUEL:           { name: 'ค่าน้ำมัน',        icon: '⛽' },
-        LUXURY:         { name: 'ฟุ่มเฟือย',        icon: '🍰' },
-        NECESSARY:      { name: 'รายจ่ายจำเป็น',    icon: '🧾' },
-        FOOD:           { name: 'ค่าอาหาร',         icon: '🍔' },
-        INVESTMENT:     { name: 'การลงทุน',         icon: '📈' },
-        OTHER:          { name: 'อื่นๆ',            icon: '📦' }
-    };
+    const CATEGORY_STORAGE_KEY = 'hengheng_categories';
+    const DEFAULT_CATEGORIES = [
+        { code: 'INCOME',         name: 'รายรับทั่วไป',     icon: '💰', type: 'income',  builtin: true, chipBg: 'rgba(22,163,74,0.12)',  chipColor: 'var(--green)',  chipBorder: 'rgba(22,163,74,0.28)' },
+        { code: 'INCOME_LINEMAN', name: 'รายรับ - ไลน์แมน', icon: '🛵', type: 'income',  builtin: true, chipBg: 'rgba(15,118,110,0.12)', chipColor: 'var(--teal)',   chipBorder: 'rgba(15,118,110,0.28)' },
+        { code: 'FOOD',           name: 'ค่าอาหาร',         icon: '🍔', type: 'expense', builtin: true, chipBg: 'rgba(234,88,12,0.12)',  chipColor: 'var(--orange)', chipBorder: 'rgba(234,88,12,0.28)' },
+        { code: 'FUEL',           name: 'ค่าน้ำมัน',        icon: '⛽', type: 'expense', builtin: true, chipBg: 'rgba(220,38,38,0.12)',  chipColor: 'var(--red)',    chipBorder: 'rgba(220,38,38,0.28)' },
+        { code: 'LUXURY',         name: 'ฟุ่มเฟือย',        icon: '🍰', type: 'expense', builtin: true, chipBg: 'rgba(217,119,6,0.12)',  chipColor: 'var(--gold)',   chipBorder: 'rgba(217,119,6,0.28)' },
+        { code: 'NECESSARY',      name: 'รายจ่ายจำเป็น',    icon: '🧾', type: 'expense', builtin: true, chipBg: 'rgba(126,34,206,0.12)', chipColor: 'var(--purple)', chipBorder: 'rgba(126,34,206,0.28)' },
+        { code: 'INVESTMENT',     name: 'การลงทุน',         icon: '📈', type: 'expense', builtin: true, chipBg: 'rgba(22,163,74,0.1)',   chipColor: 'var(--green)',  chipBorder: 'rgba(22,163,74,0.22)' },
+        { code: 'OTHER',          name: 'อื่นๆ',            icon: '📦', type: 'expense', builtin: true, chipBg: 'var(--surface2)',       chipColor: 'var(--text2)',  chipBorder: 'var(--border)' }
+    ];
+    let CATEGORIES_LIST = [];
+    const CATEGORY_META = {};
+
+    function loadCategories() {
+        let saved = null;
+        try {
+            const raw = localStorage.getItem(CATEGORY_STORAGE_KEY);
+            if (raw) saved = JSON.parse(raw);
+        } catch (_) {}
+
+        if (Array.isArray(saved) && saved.length > 0) {
+            const byCode = new Map(saved.map(c => [c.code, c]));
+            CATEGORIES_LIST = DEFAULT_CATEGORIES.map(def => {
+                const ov = byCode.get(def.code);
+                return ov ? { ...def, name: ov.name || def.name, icon: ov.icon || def.icon } : { ...def };
+            });
+            for (const c of saved) {
+                if (c && c.code && !DEFAULT_CATEGORIES.some(d => d.code === c.code)) {
+                    CATEGORIES_LIST.push({
+                        code: c.code,
+                        name: c.name || c.code,
+                        icon: c.icon || '🏷️',
+                        type: c.type === 'income' ? 'income' : 'expense',
+                        builtin: false
+                    });
+                }
+            }
+        } else {
+            CATEGORIES_LIST = DEFAULT_CATEGORIES.map(d => ({ ...d }));
+        }
+
+        Object.keys(CATEGORY_META).forEach(k => delete CATEGORY_META[k]);
+        for (const c of CATEGORIES_LIST) {
+            CATEGORY_META[c.code] = c;
+        }
+    }
+
+    function saveCategories() {
+        localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(CATEGORIES_LIST));
+        loadCategories();
+    }
+
+    function isIncomeCategory(code) {
+        const meta = CATEGORY_META[code];
+        if (meta) return meta.type === 'income';
+        return code === 'INCOME' || code === 'INCOME_LINEMAN';
+    }
+
+    function syncCategoryUI() {
+        document.querySelectorAll('#row-container select[name="category"]').forEach(sel => {
+            const cur = sel.value || 'INCOME';
+            sel.innerHTML = getSelectHTML(cur);
+        });
+        const editSel = document.getElementById('edit-category');
+        if (editSel) {
+            const curEdit = editSel.value || 'INCOME';
+            editSel.innerHTML = getSelectHTML(curEdit);
+        }
+        const budgetSel = document.querySelector('#budget-form select[name="category"]');
+        if (budgetSel) {
+            const curBud = budgetSel.value || 'FOOD';
+            const expCats = CATEGORIES_LIST.filter(c => c.type !== 'income');
+            budgetSel.innerHTML = expCats.map(c =>
+                `<option value="${escapeHtml(c.code)}"${c.code === curBud ? ' selected' : ''}>${escapeHtml(c.icon)} ${escapeHtml(c.name)}</option>`
+            ).join('');
+        }
+        const chipsEl = document.getElementById('shortcut-chips-section');
+        if (chipsEl) {
+            chipsEl.innerHTML = CATEGORIES_LIST.map(c => {
+                const bg = c.chipBg || (c.type === 'income' ? 'rgba(22,163,74,0.12)' : 'var(--surface2)');
+                const col = c.chipColor || (c.type === 'income' ? 'var(--green)' : 'var(--text2)');
+                const brd = c.chipBorder || 'var(--border)';
+                return `<button type="button" class="chip" style="background:${bg};color:${col};border:1px solid ${brd};" onclick="setFirstRowCat('${escapeHtml(c.code)}')">${escapeHtml(c.icon)} ${escapeHtml(c.name)}</button>`;
+            }).join('');
+        }
+        const filterEl = document.getElementById('history-filter-bar');
+        if (filterEl) {
+            const base = [
+                `<button type="button" class="filter-chip${currentCatFilter === 'ALL' ? ' active' : ''}" data-cat="ALL" onclick="setHistoryFilter('ALL')">📋 ทั้งหมด</button>`,
+                `<button type="button" class="filter-chip${currentCatFilter === 'ALL_INCOME' ? ' active' : ''}" data-cat="ALL_INCOME" onclick="setHistoryFilter('ALL_INCOME')">💰 รายรับทั้งหมด</button>`
+            ];
+            const rest = CATEGORIES_LIST.map(c =>
+                `<button type="button" class="filter-chip${currentCatFilter === c.code ? ' active' : ''}" data-cat="${escapeHtml(c.code)}" onclick="setHistoryFilter('${escapeHtml(c.code)}')">${escapeHtml(c.icon)} ${escapeHtml(c.name)}</button>`
+            );
+            filterEl.innerHTML = base.concat(rest).join('');
+        }
+    }
 
     const now = new Date();
     const TODAY = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -1121,7 +1383,7 @@
             : monthList;
 
         if (currentCatFilter === 'ALL_INCOME') {
-            displayList = displayList.filter(t => t.category === 'INCOME' || t.category === 'INCOME_LINEMAN');
+            displayList = displayList.filter(t => isIncomeCategory(t.category));
         } else if (currentCatFilter !== 'ALL') {
             displayList = displayList.filter(t => t.category === currentCatFilter);
         }
@@ -1130,9 +1392,12 @@
         const prevList = filterMonth(allTx, prevD.getMonth() + 1, prevD.getFullYear());
 
         const calcTotals = (list) => {
-            const inc = sumCat(list, 'INCOME') + sumCat(list, 'INCOME_LINEMAN');
-            const exp = sumCat(list, 'FUEL') + sumCat(list, 'LUXURY') + sumCat(list, 'NECESSARY')
-                      + sumCat(list, 'FOOD') + sumCat(list, 'OTHER') + sumCat(list, 'INVESTMENT');
+            let inc = 0, exp = 0;
+            for (const t of list) {
+                const amt = Number(t.amount || 0);
+                if (isIncomeCategory(t.category)) inc += amt;
+                else exp += amt;
+            }
             return { inc, exp, bal: inc - exp };
         };
 
@@ -1149,10 +1414,10 @@
 
         const foodSpent = sumCat(monthList, 'FOOD');
         const luxurySpent = sumCat(monthList, 'LUXURY');
-        const otherSpent = sumCat(monthList, 'OTHER');
         const necessarySpent = sumCat(monthList, 'NECESSARY');
         const fuelSpent = sumCat(monthList, 'FUEL');
         const investmentSpent = sumCat(monthList, 'INVESTMENT');
+        const otherSpent = Math.max(0, curTotals.exp - (foodSpent + luxurySpent + necessarySpent + fuelSpent + investmentSpent));
         const linemanIncome = sumCat(monthList, 'INCOME_LINEMAN');
         const regularIncome = Math.max(0, curTotals.inc - linemanIncome);
 
@@ -1168,7 +1433,7 @@
         const filterSumEl = document.getElementById('tx-filter-sum');
         if (currentCatFilter !== 'ALL' && displayList.length > 0) {
             const catSum = displayList.reduce((s, t) => s + Number(t.amount || 0), 0);
-            const isIncFilter = currentCatFilter === 'ALL_INCOME' || currentCatFilter === 'INCOME' || currentCatFilter === 'INCOME_LINEMAN';
+            const isIncFilter = currentCatFilter === 'ALL_INCOME' || isIncomeCategory(currentCatFilter);
             filterSumEl.textContent = `รวม ฿${fmt2(catSum)}`;
             filterSumEl.className = 'filter-sum-badge num' + (isIncFilter ? '' : ' expense');
             filterSumEl.style.display = 'inline-block';
@@ -1179,7 +1444,7 @@
         const txWrap = document.getElementById('tx-wrap');
         if (displayList.length > 0) {
             const rowsHtml = displayList.map(t => {
-                const isInc = t.category === 'INCOME' || t.category === 'INCOME_LINEMAN';
+                const isInc = isIncomeCategory(t.category);
                 const meta = CATEGORY_META[t.category] || CATEGORY_META.OTHER;
                 const noteHtml = t.note ? `<div class="tx-note">— ${escapeHtml(t.note)}</div>` : '';
                 const sign = isInc ? '+' : '-';
@@ -1395,13 +1660,193 @@
     }
 
     function getSelectHTML(selectedVal) {
-        const opts = [
-            ['INCOME','💰 รายรับทั่วไป'],['INCOME_LINEMAN','🛵 ไลน์แมน'],
-            ['FOOD','🍔 ค่าอาหาร'],['FUEL','⛽ ค่าน้ำมัน'],
-            ['LUXURY','🍰 ฟุ่มเฟือย'],['NECESSARY','🧾 จำเป็น'],
-            ['INVESTMENT','📈 ลงทุน'],['OTHER','📦 อื่นๆ']
-        ];
-        return opts.map(([v, t]) => `<option value="${v}"${v === selectedVal ? ' selected' : ''}>${t}</option>`).join('');
+        return CATEGORIES_LIST.map(c =>
+            `<option value="${escapeHtml(c.code)}"${c.code === selectedVal ? ' selected' : ''}>${escapeHtml(c.icon)} ${escapeHtml(c.name)}</option>`
+        ).join('');
+    }
+
+    function openCategoryModal() {
+        renderCategoryManageList();
+        document.getElementById('cat-modal').classList.add('open');
+    }
+    function closeCategoryModal() {
+        document.getElementById('cat-modal').classList.remove('open');
+    }
+    function pickCatEmoji(emoji) {
+        document.getElementById('new-cat-icon').value = emoji;
+    }
+    function renderCategoryManageList() {
+        const listEl = document.getElementById('cat-manage-list');
+        if (!listEl) return;
+        listEl.innerHTML = CATEGORIES_LIST.map(c => `
+            <div class="cat-list-row" data-code="${escapeHtml(c.code)}">
+                <input type="text" class="cat-edit-icon" value="${escapeHtml(c.icon)}" maxlength="4" style="text-align:center;">
+                <input type="text" class="cat-edit-name" value="${escapeHtml(c.name)}" maxlength="30">
+                <div class="cat-list-actions">
+                    <button type="button" class="btn-manage-cat" style="min-height:34px;padding:4px 10px;font-size:0.8em;" onclick="saveExistingCategory('${escapeHtml(c.code)}', this)">💾</button>
+                    ${c.builtin ? '' : `<button type="button" class="btn-remove-row" style="min-height:34px;padding:4px 9px;" onclick="deleteCustomCategory('${escapeHtml(c.code)}')">🗑️</button>`}
+                </div>
+            </div>
+        `).join('');
+    }
+    async function addCustomCategory(e) {
+        e.preventDefault();
+        const icon = (document.getElementById('new-cat-icon').value || '🏷️').trim();
+        const name = (document.getElementById('new-cat-name').value || '').trim();
+        const type = document.getElementById('new-cat-type').value === 'income' ? 'income' : 'expense';
+        if (!name) return;
+        const code = 'CUSTOM_' + Date.now().toString(36).toUpperCase();
+        const newCat = { code, name, icon, type, builtin: false };
+        CATEGORIES_LIST.push(newCat);
+        saveCategories();
+        if (typeof saveLocalCategory === 'function') {
+            await saveLocalCategory(newCat);
+        }
+        syncCategoryUI();
+        setFirstRowCat(code);
+        document.getElementById('new-cat-name').value = '';
+        renderCategoryManageList();
+        renderPage();
+        pokePiggy(`เพิ่มหมวด "${name}" แล้ว! 🏷️`);
+    }
+    async function saveExistingCategory(code, btn) {
+        const row = btn.closest('.cat-list-row');
+        const icon = (row.querySelector('.cat-edit-icon').value || '🏷️').trim();
+        const name = (row.querySelector('.cat-edit-name').value || '').trim();
+        if (!name) return;
+        const cat = CATEGORIES_LIST.find(c => c.code === code);
+        if (cat) {
+            cat.icon = icon;
+            cat.name = name;
+            saveCategories();
+            if (typeof saveLocalCategory === 'function') {
+                await saveLocalCategory(cat);
+            }
+            syncCategoryUI();
+            renderPage();
+            pokePiggy(`อัปเดตหมวด "${name}" แล้ว ✓`);
+        }
+    }
+    let pendingDeleteCatTxIds = [];
+    async function deleteCustomCategory(code) {
+        const cat = CATEGORIES_LIST.find(c => c.code === code);
+        if (!cat || cat.builtin) return;
+
+        const allTx = typeof getAllLocalTransactions === 'function' ? await getAllLocalTransactions() : [];
+        const matchedTx = allTx.filter(t => t.category === code);
+
+        if (matchedTx.length === 0) {
+            if (!confirm(`ลบหมวดหมู่ "${cat.name}" ใช่ไหม?`)) return;
+            await finalizeCategoryDeletion(code);
+            return;
+        }
+
+        pendingDeleteCatTxIds = matchedTx.map(t => t.id);
+        document.getElementById('del-cat-code').value = code;
+        document.getElementById('del-cat-title').textContent = `🗑️ ลบหมวดหมู่ "${cat.icon} ${cat.name}"`;
+        document.getElementById('del-cat-desc').textContent = `พบ ${matchedTx.length} รายการที่เคยบันทึกไว้ในหมวดหมู่นี้ ต้องการจัดการอย่างไร?`;
+
+        const others = CATEGORIES_LIST.filter(c => c.code !== code);
+        const defaultTarget = cat.type === 'income' ? 'INCOME' : 'OTHER';
+        const sel = document.getElementById('del-target-select');
+        sel.innerHTML = others.map(c =>
+            `<option value="${escapeHtml(c.code)}"${c.code === defaultTarget ? ' selected' : ''}>${escapeHtml(c.icon)} ${escapeHtml(c.name)}</option>`
+        ).join('');
+
+        document.getElementById('del-new-icon').value = cat.icon || '🏷️';
+        document.getElementById('del-new-name').value = '';
+        document.getElementById('del-new-type').value = cat.type === 'income' ? 'income' : 'expense';
+        selectDeleteCatMode('move');
+        document.getElementById('cat-delete-modal').classList.add('open');
+    }
+
+    function selectDeleteCatMode(mode) {
+        const radio = document.querySelector(`input[name="del-cat-mode"][value="${mode}"]`);
+        if (radio) radio.checked = true;
+        document.getElementById('del-card-move').classList.toggle('active', mode === 'move');
+        document.getElementById('del-card-new').classList.toggle('active', mode === 'new');
+        document.getElementById('del-card-purge').classList.toggle('active', mode === 'purge');
+    }
+
+    function closeDeleteCatModal() {
+        document.getElementById('cat-delete-modal').classList.remove('open');
+        pendingDeleteCatTxIds = [];
+    }
+
+    let isDeletingCat = false;
+    async function confirmDeleteCategoryAction() {
+        if (isDeletingCat) return;
+        const code = document.getElementById('del-cat-code').value;
+        const modeEl = document.querySelector('input[name="del-cat-mode"]:checked');
+        const mode = modeEl ? modeEl.value : 'move';
+        if (!code) return;
+
+        isDeletingCat = true;
+        try {
+            const allTx = typeof getAllLocalTransactions === 'function' ? await getAllLocalTransactions() : [];
+            const matchedTx = allTx.filter(t => t.category === code);
+
+            if (mode === 'move') {
+                const targetCode = document.getElementById('del-target-select').value;
+                if (!targetCode) return;
+                if (matchedTx.length > 0 && typeof saveLocalTransactionsBatch === 'function') {
+                    await saveLocalTransactionsBatch(matchedTx.map(t => ({ ...t, category: targetCode })));
+                }
+            } else if (mode === 'new') {
+                const icon = (document.getElementById('del-new-icon').value || '🏷️').trim();
+                const name = (document.getElementById('del-new-name').value || '').trim();
+                const type = document.getElementById('del-new-type').value === 'income' ? 'income' : 'expense';
+                if (!name) {
+                    alert('กรุณาใส่ชื่อหมวดหมู่ใหม่');
+                    document.getElementById('del-new-name').focus();
+                    return;
+                }
+                const newCode = 'CUSTOM_' + Date.now().toString(36).toUpperCase();
+                const newCat = { code: newCode, name, icon, type, builtin: false };
+                CATEGORIES_LIST.push(newCat);
+                saveCategories();
+                if (typeof saveLocalCategory === 'function') {
+                    await saveLocalCategory(newCat);
+                }
+                if (matchedTx.length > 0 && typeof saveLocalTransactionsBatch === 'function') {
+                    await saveLocalTransactionsBatch(matchedTx.map(t => ({ ...t, category: newCode })));
+                }
+            } else if (mode === 'purge') {
+                if (!confirm(`ยืนยันลบรายการเงินทั้งหมด ${matchedTx.length} รายการในหมวดนี้ใช่ไหม?`)) return;
+                if (matchedTx.length > 0 && typeof deleteLocalTransactionsBatch === 'function') {
+                    await deleteLocalTransactionsBatch(matchedTx.map(t => t.id));
+                }
+            }
+
+            await finalizeCategoryDeletion(code);
+            closeDeleteCatModal();
+            pokePiggy('จัดการหมวดหมู่เรียบร้อย! 🏷️');
+        } finally {
+            isDeletingCat = false;
+        }
+    }
+
+    async function finalizeCategoryDeletion(code) {
+        CATEGORIES_LIST = CATEGORIES_LIST.filter(c => c.code !== code);
+        if (currentCatFilter === code) currentCatFilter = 'ALL';
+        saveCategories();
+        if (typeof deleteLocalCategory === 'function') {
+            await deleteLocalCategory(code);
+        }
+        syncCategoryUI();
+        renderCategoryManageList();
+        await renderPage();
+    }
+    async function resetDefaultCategories() {
+        if (!confirm('รีเซ็ตชื่อและไอคอนหมวดหมู่หลักกลับเป็นค่าเริ่มต้น?')) return;
+        localStorage.removeItem(CATEGORY_STORAGE_KEY);
+        loadCategories();
+        if (typeof saveLocalCategoriesBatch === 'function') {
+            await saveLocalCategoriesBatch(CATEGORIES_LIST);
+        }
+        syncCategoryUI();
+        renderCategoryManageList();
+        renderPage();
     }
 
     function addRow() {
@@ -1435,9 +1880,17 @@
     }
 
     function editTransaction(btn) {
+        const cat = btn.getAttribute('data-category') || 'OTHER';
+        const editCatSel = document.getElementById('edit-category');
+        if (editCatSel && !Array.from(editCatSel.options).some(o => o.value === cat)) {
+            const opt = document.createElement('option');
+            opt.value = cat;
+            opt.textContent = `🏷️ ${cat}`;
+            editCatSel.appendChild(opt);
+        }
         document.getElementById('form-id').value       = btn.getAttribute('data-id');
         document.getElementById('edit-date').value     = btn.getAttribute('data-date');
-        document.getElementById('edit-category').value = btn.getAttribute('data-category');
+        editCatSel.value = cat;
         document.getElementById('edit-amount').value   = btn.getAttribute('data-amount');
         document.getElementById('edit-note').value     = btn.getAttribute('data-note') || '';
         const el = document.getElementById('edit-section');
@@ -1544,13 +1997,16 @@
 
     function mapCategoryNameToCode(name) {
         if (!name) return 'OTHER';
-        if (name.includes('ไลน์แมน')) return 'INCOME_LINEMAN';
-        if (name.includes('รายรับ')) return 'INCOME';
-        if (name.includes('อาหาร')) return 'FOOD';
-        if (name.includes('น้ำมัน')) return 'FUEL';
-        if (name.includes('ฟุ่มเฟือย') || name.includes('ขนม')) return 'LUXURY';
-        if (name.includes('จำเป็น')) return 'NECESSARY';
-        if (name.includes('ลงทุน')) return 'INVESTMENT';
+        const trimmed = name.trim();
+        const exact = CATEGORIES_LIST.find(c => c.name === trimmed || c.code === trimmed);
+        if (exact) return exact.code;
+        if (trimmed.includes('ไลน์แมน')) return 'INCOME_LINEMAN';
+        if (trimmed.includes('รายรับ')) return 'INCOME';
+        if (trimmed.includes('อาหาร')) return 'FOOD';
+        if (trimmed.includes('น้ำมัน')) return 'FUEL';
+        if (trimmed.includes('ฟุ่มเฟือย') || trimmed.includes('ขนม')) return 'LUXURY';
+        if (trimmed.includes('จำเป็น')) return 'NECESSARY';
+        if (trimmed.includes('ลงทุน')) return 'INVESTMENT';
         return 'OTHER';
     }
 
@@ -1752,12 +2208,16 @@
         } catch (_) {}
     }
 
+    loadCategories();
+    syncCategoryUI();
     initMonthYearSelects();
     applySettings(loadSettings());
     renderPage();
     updatePlannerAlerts(true);
 
     window.addEventListener('omngoen:synced', () => {
+        loadCategories();
+        syncCategoryUI();
         renderPage();
         updatePlannerAlerts(false);
     });

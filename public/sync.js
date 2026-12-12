@@ -1,4 +1,4 @@
-/**
+﻿/**
  * omngoen - Offline-First Sync Engine (IndexedDB + Direct Supabase REST API)
  * Works on Vercel, GitHub Pages, AND VS Code Live Server!
  */
@@ -7,7 +7,7 @@ const SUPABASE_REST_URL = 'https://kzajilltmfbpojfnqhdl.supabase.co/rest/v1';
 const SUPABASE_KEY = 'sb_publishable_CQiv5kYvNYuMOlrlNDL2xw_80lUZ1rN';
 
 const DB_NAME = 'omngoen_offline_db';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 let db = null;
 let isSyncing = false;
 window.plannerTableMissing = false;
@@ -97,6 +97,31 @@ function mapPlannerToSupabase(p) {
     };
 }
 
+function mapCategoryFromSupabase(row) {
+    return {
+        code: row.code,
+        name: row.name || row.code,
+        icon: row.icon || 'ðŸ·ï¸',
+        type: row.type === 'income' ? 'income' : 'expense',
+        builtin: Boolean(row.builtin),
+        updatedAt: Number(row.updated_at || 0),
+        deleted: Boolean(row.deleted),
+        syncStatus: 'synced'
+    };
+}
+
+function mapCategoryToSupabase(c) {
+    return {
+        code: c.code,
+        name: (c.name || '').slice(0, 40),
+        icon: (c.icon || 'ðŸ·ï¸').slice(0, 8),
+        type: c.type === 'income' ? 'income' : 'expense',
+        builtin: Boolean(c.builtin),
+        updated_at: Number(c.updatedAt || Date.now()),
+        deleted: Boolean(c.deleted)
+    };
+}
+
 function openLocalDB() {
     return new Promise((resolve, reject) => {
         if (db) return resolve(db);
@@ -114,6 +139,10 @@ function openLocalDB() {
             if (!d.objectStoreNames.contains('planner_items')) {
                 const plStore = d.createObjectStore('planner_items', { keyPath: 'id' });
                 plStore.createIndex('syncStatus', 'syncStatus', { unique: false });
+            }
+            if (!d.objectStoreNames.contains('categories')) {
+                const catStore = d.createObjectStore('categories', { keyPath: 'code' });
+                catStore.createIndex('syncStatus', 'syncStatus', { unique: false });
             }
             if (!d.objectStoreNames.contains('meta')) {
                 d.createObjectStore('meta', { keyPath: 'key' });
@@ -244,6 +273,7 @@ async function saveLocalPlannerItem(itemData) {
     });
 }
 
+
 async function saveLocalPlannerItemsBatch(itemList) {
     const database = await openLocalDB();
     const now = Date.now();
@@ -276,6 +306,7 @@ async function saveLocalPlannerItemsBatch(itemList) {
     });
 }
 
+
 async function deleteLocalPlannerItem(id) {
     return deleteLocalPlannerItemsBatch([id]);
 }
@@ -307,6 +338,7 @@ async function deleteLocalPlannerItemsBatch(ids) {
     });
 }
 
+
 async function saveLocalTransaction(txData) {
     const database = await openLocalDB();
     if (!txData.id) {
@@ -328,6 +360,7 @@ async function saveLocalTransaction(txData) {
         tx.onerror = () => reject(tx.error);
     });
 }
+
 
 async function saveLocalTransactionsBatch(txList) {
     const database = await openLocalDB();
@@ -354,21 +387,30 @@ async function saveLocalTransactionsBatch(txList) {
     });
 }
 
+
 async function deleteLocalTransaction(id) {
+    return deleteLocalTransactionsBatch([id]);
+}
+
+async function deleteLocalTransactionsBatch(ids) {
+    if (!ids || ids.length === 0) return;
     const database = await openLocalDB();
+    const now = Date.now();
     return new Promise((resolve, reject) => {
         const tx = database.transaction('transactions', 'readwrite');
         const store = tx.objectStore('transactions');
-        const req = store.get(id);
-        req.onsuccess = () => {
-            const item = req.result;
-            if (item) {
-                item.deleted = true;
-                item.syncStatus = 'pending';
-                item.updatedAt = Date.now();
-                store.put(item);
-            }
-        };
+        for (const id of ids) {
+            const req = store.get(id);
+            req.onsuccess = () => {
+                const item = req.result;
+                if (item) {
+                    item.deleted = true;
+                    item.syncStatus = 'pending';
+                    item.updatedAt = now;
+                    store.put(item);
+                }
+            };
+        }
         tx.oncomplete = () => {
             triggerSync();
             resolve();
@@ -376,6 +418,7 @@ async function deleteLocalTransaction(id) {
         tx.onerror = () => reject(tx.error);
     });
 }
+
 
 async function saveLocalBudget(category, amountLimit) {
     const database = await openLocalDB();
@@ -396,16 +439,161 @@ async function saveLocalBudget(category, amountLimit) {
     });
 }
 
+async function refreshCategoriesLocalStorageMirror() {
+    const database = await openLocalDB();
+    return new Promise((resolve) => {
+        const tx = database.transaction('categories', 'readonly');
+        const req = tx.objectStore('categories').getAll();
+        req.onsuccess = () => {
+            const list = (req.result || []).filter(c => !c.deleted);
+            if (list.length > 0) {
+                localStorage.setItem('hengheng_categories', JSON.stringify(list));
+            }
+            resolve(list);
+        };
+        req.onerror = () => resolve([]);
+    });
+}
+
+let catMigrationDone = false;
+async function migrateCategoriesFromLocalStorage() {
+    if (catMigrationDone) return;
+    catMigrationDone = true;
+    try {
+        const raw = localStorage.getItem('hengheng_categories');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) return;
+        const database = await openLocalDB();
+        const existing = await new Promise((resolve) => {
+            const tx = database.transaction('categories', 'readonly');
+            const req = tx.objectStore('categories').getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+        });
+        if (existing.length > 0) return;
+        await new Promise((resolve, reject) => {
+            const tx = database.transaction('categories', 'readwrite');
+            const store = tx.objectStore('categories');
+            const now = Date.now();
+            for (const c of parsed) {
+                if (!c || !c.code) continue;
+                store.put({
+                    code: c.code,
+                    name: c.name || c.code,
+                    icon: c.icon || 'ðŸ·ï¸',
+                    type: c.type === 'income' ? 'income' : 'expense',
+                    builtin: Boolean(c.builtin),
+                    updatedAt: Number(c.updatedAt || now),
+                    deleted: false,
+                    syncStatus: 'pending'
+                });
+            }
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+        });
+    } catch (_) {}
+}
+
+async function saveLocalCategory(catData) {
+    const database = await openLocalDB();
+    const row = {
+        code: catData.code,
+        name: catData.name,
+        icon: catData.icon || 'ðŸ·ï¸',
+        type: catData.type === 'income' ? 'income' : 'expense',
+        builtin: Boolean(catData.builtin),
+        updatedAt: Date.now(),
+        deleted: Boolean(catData.deleted),
+        syncStatus: 'pending'
+    };
+    return new Promise((resolve, reject) => {
+        const tx = database.transaction('categories', 'readwrite');
+        tx.objectStore('categories').put(row);
+        tx.oncomplete = async () => {
+            await refreshCategoriesLocalStorageMirror();
+            triggerSync();
+            resolve(row);
+        };
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+async function deleteLocalCategory(code) {
+    const database = await openLocalDB();
+    return new Promise((resolve, reject) => {
+        const tx = database.transaction('categories', 'readwrite');
+        const store = tx.objectStore('categories');
+        const req = store.get(code);
+        req.onsuccess = () => {
+            const item = req.result;
+            if (item) {
+                item.deleted = true;
+                item.syncStatus = 'pending';
+                item.updatedAt = Date.now();
+                store.put(item);
+            } else {
+                store.put({
+                    code,
+                    name: code,
+                    icon: 'ðŸ·ï¸',
+                    type: 'expense',
+                    builtin: false,
+                    deleted: true,
+                    syncStatus: 'pending',
+                    updatedAt: Date.now()
+                });
+            }
+        };
+        tx.oncomplete = async () => {
+            await refreshCategoriesLocalStorageMirror();
+            triggerSync();
+            resolve();
+        };
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+async function saveLocalCategoriesBatch(catList) {
+    const database = await openLocalDB();
+    const now = Date.now();
+    return new Promise((resolve, reject) => {
+        const tx = database.transaction('categories', 'readwrite');
+        const store = tx.objectStore('categories');
+        for (const c of catList) {
+            if (!c || !c.code) continue;
+            store.put({
+                code: c.code,
+                name: c.name || c.code,
+                icon: c.icon || 'ðŸ·ï¸',
+                type: c.type === 'income' ? 'income' : 'expense',
+                builtin: Boolean(c.builtin),
+                updatedAt: now,
+                deleted: Boolean(c.deleted),
+                syncStatus: 'pending'
+            });
+        }
+        tx.oncomplete = async () => {
+            await refreshCategoriesLocalStorageMirror();
+            triggerSync();
+            resolve();
+        };
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
 async function getPendingItems() {
     const database = await openLocalDB();
     return new Promise((resolve) => {
-        const tx = database.transaction(['transactions', 'budgets', 'planner_items'], 'readonly');
+        const tx = database.transaction(['transactions', 'budgets', 'planner_items', 'categories'], 'readonly');
         const txStore = tx.objectStore('transactions');
         const budgetStore = tx.objectStore('budgets');
         const plannerStore = tx.objectStore('planner_items');
+        const catStore = tx.objectStore('categories');
         const pendingTx = [];
         const pendingBudgets = [];
         const pendingPlanner = [];
+        const pendingCategories = [];
 
         txStore.openCursor().onsuccess = (e) => {
             const cursor = e.target.result;
@@ -437,10 +625,21 @@ async function getPendingItems() {
             }
         };
 
+        catStore.openCursor().onsuccess = (e) => {
+            const cursor = e.target.result;
+            if (cursor) {
+                if (cursor.value.syncStatus === 'pending') {
+                    pendingCategories.push(cursor.value);
+                }
+                cursor.continue();
+            }
+        };
+
         tx.oncomplete = () => resolve({
             transactions: pendingTx,
             budgets: pendingBudgets,
-            plannerItems: pendingPlanner
+            plannerItems: pendingPlanner,
+            categories: pendingCategories
         });
     });
 }
@@ -571,6 +770,32 @@ async function syncWithServer() {
             }
         }
 
+        // 5. Sync categories gracefully
+        try {
+            await migrateCategoriesFromLocalStorage();
+            const lastCategorySyncTime = Number((await getMeta('lastCategorySyncTime')) || 0);
+            if (pending.categories && pending.categories.length > 0) {
+                await upsertToSupabase('categories', 'code', pending.categories.map(mapCategoryToSupabase));
+            }
+            const catQuery = lastCategorySyncTime === 0
+                ? 'select=code,name,icon,type,builtin,updated_at,deleted&deleted=eq.false'
+                : `select=code,name,icon,type,builtin,updated_at,deleted&updated_at=gt.${lastCategorySyncTime}`;
+            const remoteCatRows = await fetchAllRowsFromSupabase('categories', catQuery);
+
+            const cTx = database.transaction('categories', 'readwrite');
+            const cStore = cTx.objectStore('categories');
+            (pending.categories || []).forEach(c => {
+                c.syncStatus = 'synced';
+                cStore.put(c);
+            });
+            remoteCatRows.forEach(row => cStore.put(mapCategoryFromSupabase(row)));
+            await new Promise(r => { cTx.oncomplete = r; });
+            await refreshCategoriesLocalStorageMirror();
+            await setMeta('lastCategorySyncTime', syncStartTime);
+        } catch (catErr) {
+            console.warn('Category cloud sync skipped:', catErr.message);
+        }
+
         await setMeta('lastSyncTime', syncStartTime);
 
         updateSyncBadge('online');
@@ -596,13 +821,13 @@ function updateSyncBadge(status) {
     if (!badge) return;
     if (status === 'online') {
         badge.className = 'sync-badge sync-online';
-        badge.innerHTML = '<span class="sync-dot dot-online"></span> <span class="sync-text">ออนไลน์ (ซิงค์แล้ว)</span>';
+        badge.innerHTML = '<span class="sync-dot dot-online"></span> <span class="sync-text">à¸­à¸­à¸™à¹„à¸¥à¸™à¹Œ (à¸‹à¸´à¸‡à¸„à¹Œà¹à¸¥à¹‰à¸§)</span>';
     } else if (status === 'syncing') {
         badge.className = 'sync-badge sync-syncing';
-        badge.innerHTML = '<span class="sync-dot dot-syncing"></span> <span class="sync-text">กำลังซิงค์...</span>';
+        badge.innerHTML = '<span class="sync-dot dot-syncing"></span> <span class="sync-text">à¸à¸³à¸¥à¸±à¸‡à¸‹à¸´à¸‡à¸„à¹Œ...</span>';
     } else {
         badge.className = 'sync-badge sync-offline';
-        badge.innerHTML = '<span class="sync-dot dot-offline"></span> <span class="sync-text">ออฟไลน์ (เซฟในเครื่อง)</span>';
+        badge.innerHTML = '<span class="sync-dot dot-offline"></span> <span class="sync-text">à¸­à¸­à¸Ÿà¹„à¸¥à¸™à¹Œ (à¹€à¸‹à¸Ÿà¹ƒà¸™à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡)</span>';
     }
 }
 

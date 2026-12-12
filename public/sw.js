@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hengheng-v11';
+const CACHE_NAME = 'hengheng-v12';
 const STATIC_ASSETS = [
     './',
     'index.html',

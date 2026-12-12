@@ -1,4 +1,4 @@
-﻿/**
+/**
  * omngoen - Offline-First Sync Engine (IndexedDB + Direct Supabase REST API)
  * Works on Vercel, GitHub Pages, AND VS Code Live Server!
  */
@@ -101,7 +101,7 @@ function mapCategoryFromSupabase(row) {
     return {
         code: row.code,
         name: row.name || row.code,
-        icon: row.icon || 'ðŸ·ï¸',
+        icon: row.icon || '🏷️',
         type: row.type === 'income' ? 'income' : 'expense',
         builtin: Boolean(row.builtin),
         updatedAt: Number(row.updated_at || 0),
@@ -114,7 +114,7 @@ function mapCategoryToSupabase(c) {
     return {
         code: c.code,
         name: (c.name || '').slice(0, 40),
-        icon: (c.icon || 'ðŸ·ï¸').slice(0, 8),
+        icon: (c.icon || '🏷️').slice(0, 8),
         type: c.type === 'income' ? 'income' : 'expense',
         builtin: Boolean(c.builtin),
         updated_at: Number(c.updatedAt || Date.now()),
@@ -481,7 +481,7 @@ async function migrateCategoriesFromLocalStorage() {
                 store.put({
                     code: c.code,
                     name: c.name || c.code,
-                    icon: c.icon || 'ðŸ·ï¸',
+                    icon: c.icon || '🏷️',
                     type: c.type === 'income' ? 'income' : 'expense',
                     builtin: Boolean(c.builtin),
                     updatedAt: Number(c.updatedAt || now),
@@ -500,7 +500,7 @@ async function saveLocalCategory(catData) {
     const row = {
         code: catData.code,
         name: catData.name,
-        icon: catData.icon || 'ðŸ·ï¸',
+        icon: catData.icon || '🏷️',
         type: catData.type === 'income' ? 'income' : 'expense',
         builtin: Boolean(catData.builtin),
         updatedAt: Date.now(),
@@ -536,7 +536,7 @@ async function deleteLocalCategory(code) {
                 store.put({
                     code,
                     name: code,
-                    icon: 'ðŸ·ï¸',
+                    icon: '🏷️',
                     type: 'expense',
                     builtin: false,
                     deleted: true,
@@ -565,7 +565,7 @@ async function saveLocalCategoriesBatch(catList) {
             store.put({
                 code: c.code,
                 name: c.name || c.code,
-                icon: c.icon || 'ðŸ·ï¸',
+                icon: c.icon || '🏷️',
                 type: c.type === 'income' ? 'income' : 'expense',
                 builtin: Boolean(c.builtin),
                 updatedAt: now,
@@ -821,13 +821,13 @@ function updateSyncBadge(status) {
     if (!badge) return;
     if (status === 'online') {
         badge.className = 'sync-badge sync-online';
-        badge.innerHTML = '<span class="sync-dot dot-online"></span> <span class="sync-text">à¸­à¸­à¸™à¹„à¸¥à¸™à¹Œ (à¸‹à¸´à¸‡à¸„à¹Œà¹à¸¥à¹‰à¸§)</span>';
+        badge.innerHTML = '<span class="sync-dot dot-online"></span> <span class="sync-text">ออนไลน์ (ซิงค์แล้ว)</span>';
     } else if (status === 'syncing') {
         badge.className = 'sync-badge sync-syncing';
-        badge.innerHTML = '<span class="sync-dot dot-syncing"></span> <span class="sync-text">à¸à¸³à¸¥à¸±à¸‡à¸‹à¸´à¸‡à¸„à¹Œ...</span>';
+        badge.innerHTML = '<span class="sync-dot dot-syncing"></span> <span class="sync-text">กำลังซิงค์...</span>';
     } else {
         badge.className = 'sync-badge sync-offline';
-        badge.innerHTML = '<span class="sync-dot dot-offline"></span> <span class="sync-text">à¸­à¸­à¸Ÿà¹„à¸¥à¸™à¹Œ (à¹€à¸‹à¸Ÿà¹ƒà¸™à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡)</span>';
+        badge.innerHTML = '<span class="sync-dot dot-offline"></span> <span class="sync-text">ออฟไลน์ (เซฟในเครื่อง)</span>';
     }
 }
 
